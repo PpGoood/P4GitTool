@@ -42,9 +42,9 @@ export const P4SyncDialog: React.FC<Props> = ({ open, onClose, onConfirm }) => {
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
-      <div className="bg-[#252526] border border-[#444] rounded-lg w-[460px] p-5">
+      <div className="bg-surface border border-line rounded-lg w-[460px] p-5">
         <h3 className="text-[14px] font-bold text-white mb-1">P4 Sync</h3>
-        <p className="text-[11px] text-[#888] mb-4">选择同步方式</p>
+        <p className="text-[11px] text-muted mb-4">选择同步方式</p>
 
         <div className="flex flex-col gap-2 mb-5">
           {OPTIONS.map(o => (
@@ -53,14 +53,14 @@ export const P4SyncDialog: React.FC<Props> = ({ open, onClose, onConfirm }) => {
               onClick={() => setSelected(o.value)}
               className={`text-left px-3 py-2.5 rounded border transition-colors ${
                 selected === o.value
-                  ? 'border-[#007acc] bg-[#007acc18]'
-                  : 'border-[#3e3e42] hover:border-[#555]'
+                  ? 'border-primary bg-primary/10'
+                  : 'border-line hover:border-line'
               }`}
             >
-              <div className={`text-[12px] font-bold mb-0.5 ${selected === o.value ? 'text-[#007acc]' : 'text-[#ccc]'}`}>
+              <div className={`text-[12px] font-bold mb-0.5 ${selected === o.value ? 'text-primary' : 'text-fg'}`}>
                 {o.label}
               </div>
-              <div className="text-[10px] text-[#888]">{o.desc}</div>
+              <div className="text-[10px] text-muted">{o.desc}</div>
             </button>
           ))}
         </div>
@@ -68,7 +68,7 @@ export const P4SyncDialog: React.FC<Props> = ({ open, onClose, onConfirm }) => {
         <div className="flex justify-end gap-2">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#333] rounded"
+            className="px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2 rounded"
           >
             取消
           </button>
@@ -77,7 +77,7 @@ export const P4SyncDialog: React.FC<Props> = ({ open, onClose, onConfirm }) => {
               onConfirm(opt.alignOnly ? 'all' : opt.value, opt.alignOnly);
               onClose();
             }}
-            className="px-3 py-1.5 bg-[#007acc] hover:bg-[#1c91ea] text-white text-[11px] font-bold rounded"
+            className="px-3 py-1.5 bg-primary hover:bg-primary-hover text-white text-[11px] font-bold rounded"
           >
             确认
           </button>

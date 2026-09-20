@@ -40,9 +40,9 @@ export const StatusBar: React.FC = () => {
   if (showDetachedBar) {
     return (
       <>
-        <div className="h-6 bg-[#c17e1a] flex items-center px-3 gap-3 text-[11px] text-white flex-shrink-0">
+        <div className="h-6 bg-warning flex items-center px-3 gap-3 text-[11px] text-warning-fg flex-shrink-0">
           <div className="flex items-center gap-1.5">
-            <div className="w-1.5 h-1.5 rounded-full bg-[#f48771] animate-pulse" />
+            <div className="w-1.5 h-1.5 rounded-full bg-danger animate-pulse" />
             历史查看模式 · 请勿修改文件
           </div>
           <div className="ml-auto">
@@ -74,9 +74,9 @@ export const StatusBar: React.FC = () => {
   }
 
   return (
-    <div className="h-6 bg-[#007acc] flex items-center px-3 gap-4 text-[11px] text-white/90 flex-shrink-0">
+    <div className="h-6 bg-primary flex items-center px-3 gap-4 text-[11px] text-white/90 flex-shrink-0">
       <div className="flex items-center gap-1.5">
-        <div className="w-1.5 h-1.5 rounded-full bg-[#4ec9b0]" />
+        <div className="w-1.5 h-1.5 rounded-full bg-success" />
         {currentStream || '未选择工作区'}
       </div>
 
@@ -86,7 +86,7 @@ export const StatusBar: React.FC = () => {
 
       {isLoading && (
         <div className="flex items-center gap-1.5">
-          <div className="w-1.5 h-1.5 rounded-full bg-[#cca700] animate-pulse" />
+          <div className="w-1.5 h-1.5 rounded-full bg-warning animate-pulse" />
           {loadingOp ?? '处理中'}...
         </div>
       )}

@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Direction 3 ? Editorial High Contrast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F5F1E8; --surface:#FFFCF6; --ink:#111111; --muted:#5B564E; --faint:#8A8378;
+  --border:#C9C0B2; --rule:#111111; --primary:#8F2C21; --primary-fg:#FFFFFF; --accent:#1D4E9E;
+  --success:#176B45; --warning:#805200; --danger:#A12B22;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+body{font:13.5px/1.5 Inter,system-ui,sans-serif;background:var(--paper);color:var(--ink);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* top */
+.topbar{height:40px;display:flex;align-items:center;gap:10px;padding:0 16px;border-bottom:1px solid var(--rule);flex:none;background:var(--surface)}
+.brandmark{width:12px;height:12px;background:var(--ink);display:inline-block}
+.topbar .app{font-weight:800;font-size:12px;letter-spacing:2.5px;text-transform:uppercase}
+.topbar .rule{width:1px;height:16px;background:var(--border)}
+.topbar .ws{font-size:11px;color:var(--muted)}
+.topbar .spacer{flex:1}
+.winbtn{width:28px;height:22px;display:grid;place-items:center;color:var(--faint);font-size:11px}
+.tabs{height:44px;display:flex;align-items:stretch;gap:0;background:var(--surface);border-bottom:1px solid var(--rule);padding:0 16px;flex:none}
+.tab{display:flex;align-items:center;gap:7px;padding:0 16px;color:var(--muted);font-size:12.5px;font-weight:600;border-bottom:3px solid transparent;cursor:default}
+.tab.active{color:var(--ink);border-bottom-color:var(--primary)}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.tab.active .dot{background:var(--success)}
+.tab-side{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px}
+.icon{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:5px;height:24px;padding:0 9px;border:1px solid var(--border);background:var(--surface);font-size:11px;color:var(--muted)}
+/* main */
+.main{flex:1;display:flex;min-height:0}
+.timeline{width:190px;flex:none;border-right:1px solid var(--rule);background:var(--surface);display:flex;flex-direction:column}
+.panelhead{display:flex;align-items:center;gap:7px;height:38px;padding:0 12px;border-bottom:1px solid var(--border);flex:none}
+.panelhead .kicker{font-size:10px;font-weight:800;letter-spacing:2px;color:var(--muted);text-transform:uppercase}
+.panelhead .spacer{flex:1}
+.tvbody{flex:1;position:relative;padding:22px 12px 10px 26px}
+.tv-line{position:absolute;left:32px;top:30px;bottom:16px;width:2px;background:var(--border)}
+.tvnode{position:relative;padding:0 0 22px 14px;display:flex;gap:9px;align-items:flex-start}
+.tcdot{flex:none;width:9px;height:9px;margin-top:4px;border:2px solid var(--faint);background:var(--surface);transform:translateX(-31px)}
+.tvnode.manual .tcdot{background:var(--primary);border-color:var(--primary)}
+.tvnode.active .tcdot{box-shadow:0 0 0 3px rgba(143,44,33,.18)}
+.tvmeta .tctitle{font-size:12px;font-weight:700;color:var(--ink);line-height:1.25}
+.tvmeta .tctime{font:10.5px "JetBrains Mono",monospace;color:var(--faint);margin-top:2px}
+.tvfoot{margin-top:auto;border-top:1px solid var(--border);padding:12px;font-size:10.5px;color:var(--muted)}
+/* file list */
+.filelist{width:290px;flex:none;border-right:1px solid var(--border);background:var(--surface);display:flex;flex-direction:column;min-height:0}
+.actions{display:flex;gap:6px;padding:12px;border-bottom:1px solid var(--border);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:28px;padding:0 11px;border-radius:0;border:1px solid var(--ink);background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;cursor:default}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.small{height:24px;padding:0 9px;font-size:11.5px}
+.fgroup{padding:14px 12px 4px}
+.fgrouphead{display:flex;justify-content:space-between;font-size:10.5px;font-weight:800;letter-spacing:1.2px;color:var(--faint);text-transform:uppercase;margin-bottom:6px;padding-bottom:5px;border-bottom:1px solid var(--border)}
+.frow{display:flex;align-items:center;gap:9px;padding:7px 8px;margin-bottom:2px;border-left:3px solid transparent}
+.frow:hover{background:#F7F1E6}
+.frow.sel{background:#F2E4DD;border-left-color:var(--primary)}
+.fstatus{width:16px;height:16px;display:grid;place-items:center;font:800 11px "JetBrains Mono",monospace;flex:none}
+.fstatus.mod{color:var(--warning)}
+.fstatus.add{color:var(--success)}
+.fmeta{flex:1;min-width:0}
+.fpath{font-family:"JetBrains Mono",monospace;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnote{font-size:10px;color:var(--faint);margin-top:2px}
+.fdelta{font:500 10.5px "JetBrains Mono",monospace;color:var(--muted);flex:none}
+.fdelta.pos{color:var(--success)} .fdelta.neg{color:var(--danger)}
+.flistfoot{margin-top:auto;border-top:1px solid var(--border);padding:12px;font-size:11.5px;color:var(--muted)}
+.flistfoot .mono{color:var(--primary);font-weight:700}
+/* diff */
+.diff{flex:1;display:flex;flex-direction:column;background:var(--surface);min-width:0}
+.diffhead{padding:18px 20px 14px;border-bottom:2px solid var(--rule);flex:none}
+.kick{font-size:10.5px;font-weight:800;letter-spacing:2px;color:var(--primary);text-transform:uppercase;display:flex;align-items:center;gap:8px}
+.kick .bar{width:22px;height:2px;background:var(--primary)}
+.title{display:flex;align-items:baseline;gap:12px;margin-top:8px}
+.title .big{font:800 27px/1.1 Inter,sans-serif;letter-spacing:-.5px}
+.title .dstat{display:flex;gap:10px;font:500 12px "JetBrains Mono",monospace;color:var(--muted)}
+.title .dstat .add{color:var(--success)} .title .dstat .del{color:var(--danger)}
+.title .spacer{flex:1}
+.diffbody{flex:1;overflow:hidden;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:21px;padding:8px 0 12px}
+.dline{display:flex;white-space:pre;padding:0 12px;border-left:3px solid transparent}
+.dline .ln{width:38px;text-align:right;color:var(--faint);padding-right:14px;flex:none;user-select:none}
+.dline .dm{width:16px;text-align:center;color:var(--faint);flex:none}
+.dline .dt{color:var(--ink)}
+.dline.hunk .dt{color:var(--accent);font-weight:700}
+.dline.add{background:#EDF3EC;border-left-color:#4C7A5B}
+.dline.add .dm,.dline.add .dt{color:#0F5233}
+.dline.del{background:#F6E8E4;border-left-color:#B4543F}
+.dline.del .dm,.dline.del .dt{color:#8A2B1F}
+/* log */
+.log{height:96px;flex:none;background:var(--ink);color:#EDE6D8;display:flex;flex-direction:column}
+.logbody{flex:1;padding:8px 16px;font:12px/1.8 "JetBrains Mono",monospace;overflow:hidden}
+.logline{display:flex;gap:10px;white-space:nowrap}
+.logts{color:#8F887C}
+.logtag{font-weight:700}
+.logtag.ok{color:#7FC79A} .logtag.warn{color:#E3B45E} .logtag.err{color:#FF8E7D} .logtag.info{color:#8FB0E8}
+.logmsg{color:#C9C0B0}
+/* status */
+.statusbar{height:28px;flex:none;display:flex;align-items:center;gap:12px;background:var(--ink);color:#EDE6D8;border-top:1px solid #000;padding:0 16px;font-size:11.5px}
+.statusbar .mono{font-size:10.5px}
+.statusbar .left{display:flex;gap:12px;align-items:center}
+.statusbar .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+.statusbar .ok{color:#7FC79A}
+</style></head>
+<body>
+<div class="topbar">
+  <span class="brandmark"></span><span class="app">P4Git Tool</span><span class="rule"></span><span class="ws">ProjectX_dev_git</span>
+  <span class="spacer"></span><span class="winbtn">?</span><span class="winbtn">?</span><span class="winbtn">?</span>
+</div>
+<div class="tabs">
+  <div class="tab active"><span class="dot"></span>main_dev</div>
+  <div class="tab"><span class="dot"></span>content_stream</div>
+  <div class="tab"><span class="dot"></span>feature_branch</div>
+  <div class="tab">?</div>
+  <div class="tab-side"><span class="chip mono">p4 @DCCS-MAIN</span><span class="chip">Auto-align</span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+</div>
+<div class="main">
+  <aside class="timeline">
+    <div class="panelhead"><span class="kicker">Timeline</span><span class="spacer"></span></div>
+    <div class="tvbody"><div class="tv-line"></div>
+<div class="tvnode ">
+          <span class="tcdot"></span>
+          <div class="tvmeta"><div class="tctitle">P4 #4818</div><div class="tctime">14:12</div></div>
+        </div>
+<div class="tvnode manual">
+          <span class="tcdot"></span>
+          <div class="tvmeta"><div class="tctitle">Snapshot ? pre-lobby</div><div class="tctime">14:20</div></div>
+        </div>
+<div class="tvnode ">
+          <span class="tcdot"></span>
+          <div class="tvmeta"><div class="tctitle">P4 #4819</div><div class="tctime">14:24</div></div>
+        </div>
+<div class="tvnode ">
+          <span class="tcdot"></span>
+          <div class="tvmeta"><div class="tctitle">P4 #4820</div><div class="tctime">14:30</div></div>
+        </div>
+<div class="tvnode manual active">
+          <span class="tcdot"></span>
+          <div class="tvmeta"><div class="tctitle">P4 #4821</div><div class="tctime">14:32</div></div>
+        </div></div>
+    <div class="tvfoot">? manual snapshot<br>? auto sync</div>
+  </aside>
+  <aside class="filelist">
+    <div class="panelhead"><span class="kicker">Changes</span><span class="badge mono">3</span><span class="spacer"></span><svg class="icon" style="color:var(--faint)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
+    <div class="actions"><button class="btn primary">Stage All</button><button class="btn">Discard</button><button class="btn ghost">? Sync</button></div>
+    <div class="fgroup"><div class="fgrouphead"><span>Modified</span><span>2</span></div>
+      <div class="frow sel"><span class="fstatus mod">M</span><div class="fmeta"><div class="fpath">Source/P4Git/Modules/SyncManager.cpp</div><div class="fnote">P4 #4821 ? staged</div></div><span class="fdelta pos">+12 ?3</span></div>
+      <div class="frow"><span class="fstatus mod">M</span><div class="fmeta"><div class="fpath">Config/DefaultEngine.ini</div><div class="fnote">P4 #4818</div></div><span class="fdelta pos">+2 ?0</span></div>
+    </div>
+    <div class="fgroup"><div class="fgrouphead"><span>Added</span><span>1</span></div>
+      <div class="frow"><span class="fstatus add">+</span><div class="fmeta"><div class="fpath">Content/Maps/Lobby_Main.umap</div><div class="fnote">P4 #4821</div></div><span class="fdelta pos">+86 ?0</span></div>
+    </div>
+    <div class="flistfoot">Snapshot available<br><span class="mono">#4821 ? pre-lobby-fix</span></div>
+  </aside>
+  <section class="diff">
+    <div class="diffhead">
+      <div class="kick"><span class="bar"></span>Modified ? sync #4821</div>
+      <div class="title">
+        <span class="big">SyncManager.cpp</span>
+        <span class="dstat"><span class="add">+12</span><span class="del">?3</span></span>
+        <span class="spacer"></span>
+        <span class="btn small primary">Stage</span><span class="btn small">Rollback</span>
+      </div>
+    </div>
+    <div class="diffbody"><div class="dline hunk"><span class="ln"></span><span class="dm">@@</span><span class="dt">@@ -34,7 +34,12 @@ void SyncManager::RunP4Sync()</span></div>
+<div class="dline "><span class="ln">35</span><span class="dm"> </span><span class="dt">   // ensure workspace is clean before sync</span></div>
+<div class="dline del"><span class="ln">36</span><span class="dm">del</span><span class="dt">-  const auto oldHead = gitHead();</span></div>
+<div class="dline add"><span class="ln">37</span><span class="dm">add</span><span class="dt">+  const auto oldHead = gitHead();</span></div>
+<div class="dline add"><span class="ln">38</span><span class="dm">add</span><span class="dt">+  if (p4Client.isOffline()) {</span></div>
+<div class="dline add"><span class="ln">39</span><span class="dm">add</span><span class="dt">+    notify(&quot;P4 offline, queued for retry&quot;);</span></div>
+<div class="dline add"><span class="ln">40</span><span class="dm">add</span><span class="dt">+    return false;</span></div>
+<div class="dline add"><span class="ln">41</span><span class="dm">add</span><span class="dt">+  }</span></div>
+<div class="dline "><span class="ln">42</span><span class="dm"> </span><span class="dt">   auto result = p4Sync(changelist);</span></div>
+<div class="dline "><span class="ln">43</span><span class="dm"> </span><span class="dt"></span></div>
+<div class="dline "><span class="ln">44</span><span class="dm"> </span><span class="dt">   if (!result.ok) {</span></div>
+<div class="dline del"><span class="ln">45</span><span class="dm">del</span><span class="dt">-    log.error(&quot;sync failed: &quot; + result.msg);</span></div>
+<div class="dline add"><span class="ln">46</span><span class="dm">add</span><span class="dt">+    log.error(&quot;sync failed: &quot; + result.msg, { retryable: true });</span></div>
+<div class="dline "><span class="ln">47</span><span class="dm"> </span><span class="dt">     return;</span></div>
+<div class="dline "><span class="ln">48</span><span class="dm"> </span><span class="dt">   }</span></div>
+<div class="dline add"><span class="ln">49</span><span class="dm">add</span><span class="dt">+  notify(&quot;P4 sync complete ? #&quot; + changelist);</span></div>
+<div class="dline "><span class="ln">50</span><span class="dm"> </span><span class="dt">   publish(FilesChanged);</span></div></div>
+  </section>
+</div>
+<div class="log">
+  <div class="panelhead" style="background:var(--ink);border-color:#2A2822"><span class="kicker" style="color:#EDE6D8">Log</span><span class="spacer"></span><svg class="icon" style="color:#8F887C" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+  <div class="logbody"><div class="logline"><span class="logts">14:32:07</span><span class="logtag ok">OK</span><span class="logmsg">P4 sync complete ? changelist 4821</span></div>
+<div class="logline"><span class="logts">14:31:58</span><span class="logtag warn">WARN</span><span class="logmsg">Lobby_Main.umap locked by content_stream</span></div>
+<div class="logline"><span class="logts">14:30:12</span><span class="logtag ok">OK</span><span class="logmsg">git HEAD aligned with P4 #4820</span></div>
+<div class="logline"><span class="logts">14:29:55</span><span class="logtag info">INFO</span><span class="logmsg">workspace watch: 2 files changed</span></div></div>
+</div>
+<div class="statusbar">
+  <div class="left"><span>?</span><span class="mono">main_dev</span><span class="mono">D:\work\p4git\workspaces\ProjectX_dev_git</span><span>P4 @DCCS-MAIN</span></div>
+  <div class="right"><span>2 staged</span><span class="ok">? P4 sync OK</span><span>Align: OK</span></div>
+</div>
+</body></html>

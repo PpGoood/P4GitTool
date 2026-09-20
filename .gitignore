@@ -42,3 +42,6 @@ archive/
 
 # Electron build cache
 P4GitTool.Electron/.vite/
+
+# StyleSeed QA harness (local test servers/logs)
+P4GitTool.Electron/.styleseed-test/

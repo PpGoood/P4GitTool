@@ -14,11 +14,11 @@ interface ContextMenu {
 const EMPTY_EXCLUDED: string[] = [];
 
 function statusClass(s: string) {
-  if (s.startsWith('M')) return 'text-[#cca700]';
-  if (s.startsWith('A') || s === '?') return 'text-[#4ec9b0]';
-  if (s.startsWith('D')) return 'text-[#f48771]';
-  if (s.startsWith('R')) return 'text-[#9cdcfe]';
-  return 'text-[#888]';
+  if (s.startsWith('M')) return 'text-warning';
+  if (s.startsWith('A') || s === '?') return 'text-success';
+  if (s.startsWith('D')) return 'text-danger';
+  if (s.startsWith('R')) return 'text-focus';
+  return 'text-muted';
 }
 
 function statusLetter(s: string): string {
@@ -41,16 +41,16 @@ function FileItem({ f, active, excluded, onClick, onToggle, onContextMenu }: {
     <div
       onClick={onClick}
       onContextMenu={onContextMenu}
-      className={`group w-full text-left pr-3 py-1.5 flex items-center gap-2 border-b border-[#2a2a2a] cursor-pointer
-        border-l-[3px] ${excluded ? 'border-l-transparent bg-[#1d1d1d]' : 'border-l-[#4ec9b0]'}
-        ${active ? 'bg-[#2a2d2e]' : 'hover:bg-[#2a2a2a]'}`}
+      className={`group w-full text-left pr-3 py-1.5 flex items-center gap-2 border-b border-line-soft cursor-pointer
+        border-l-[3px] ${excluded ? 'border-l-transparent bg-background' : 'border-l-success'}
+        ${active ? 'bg-chrome' : 'hover:bg-chrome'}`}
     >
       {/* checkbox：仅 hover 行时显示；点击切换纳入/排除，stopPropagation 防触发看 diff */}
       <span
         onClick={(e) => { e.stopPropagation(); onToggle(); }}
         title={excluded ? '点击纳入本次快照' : '点击排除出本次快照'}
         className={`ml-2 w-[13px] h-[13px] flex-shrink-0 rounded-[3px] border flex items-center justify-center text-[9px] leading-none invisible group-hover:visible
-          ${excluded ? 'border-[#888] text-transparent' : 'bg-[#007acc] border-[#007acc] text-white'}`}
+          ${excluded ? 'border-faint text-transparent' : 'bg-primary border-primary text-primary-fg'}`}
       >
         {excluded ? '' : '✓'}
       </span>
@@ -58,8 +58,8 @@ function FileItem({ f, active, excluded, onClick, onToggle, onContextMenu }: {
         {statusLetter(f.status)}
       </span>
       <div className="flex-1 min-w-0">
-        <div className={`text-[11px] truncate ${excluded ? 'text-[#666] line-through' : 'text-[#ccc]'}`}>{name}</div>
-        {dir && <div className="text-[10px] text-[#666] truncate">{dir}/</div>}
+        <div className={`text-[11px] truncate ${excluded ? 'text-faint line-through' : 'text-fg'}`}>{name}</div>
+        {dir && <div className="text-[10px] text-faint truncate">{dir}/</div>}
       </div>
     </div>
   );
@@ -131,13 +131,13 @@ export const FileList: React.FC = () => {
   const includedCount = ws.changes.filter((f) => !excludedList.includes(f.path)).length;
 
   return (
-    <div className="w-[220px] bg-[#252526] border-r border-[#1a1a1a] flex flex-col flex-shrink-0">
+    <div className="w-[220px] bg-surface border-r border-line-soft flex flex-col flex-shrink-0">
 
       {/* Header：历史查看模式显示蓝色提示 */}
       {isViewing ? (
-        <div className="px-3 py-2 border-b border-[#569cd644] bg-[#569cd611] flex flex-col gap-2">
+        <div className="px-3 py-2 border-b border-primary/25 bg-primary/10 flex flex-col gap-2">
           <div className="flex items-center gap-2">
-            <span className="text-[10px] font-bold text-[#569cd6] tracking-wider uppercase flex-1">
+            <span className="text-[10px] font-bold text-primary tracking-wider uppercase flex-1">
               浏览历史节点
             </span>
           </div>
@@ -146,7 +146,7 @@ export const FileList: React.FC = () => {
           {!isDetached && (
             <button
               onClick={exitNodeView}
-              className="w-full bg-[#2a2d2e] hover:bg-[#3c3c3c] text-[#ccc] text-[11px] py-1.5 rounded border border-[#444]"
+              className="w-full bg-chrome hover:bg-chrome-2 text-fg text-[11px] py-1.5 rounded border border-line"
             >
               ← 返回当前工作区
             </button>
@@ -157,19 +157,19 @@ export const FileList: React.FC = () => {
               onClick={() => setCheckoutConfirm(true)}
               disabled={isLoading || ws.changes.length > 0}
               title={ws.changes.length > 0 ? '请先提交或丢弃当前改动' : '切换工作区到此节点验证问题'}
-              className="w-full bg-[#569cd622] hover:bg-[#569cd633] disabled:opacity-40 disabled:cursor-not-allowed text-[#569cd6] text-[11px] py-1.5 rounded border border-[#569cd644]"
+              className="w-full bg-primary/15 hover:bg-primary/20 disabled:opacity-40 disabled:cursor-not-allowed text-primary text-[11px] py-1.5 rounded border border-primary/25"
             >
               Checkout 到此节点
             </button>
           )}
         </div>
       ) : (
-        <div className="px-3 py-2 border-b border-[#333] flex items-center gap-2">
-          <span className="text-[10px] font-bold text-[#707070] tracking-wider uppercase">
+        <div className="px-3 py-2 border-b border-line-soft flex items-center gap-2">
+          <span className="text-[10px] font-bold text-faint tracking-wider uppercase">
             改动文件
           </span>
           {ws.changes.length > 0 && (
-            <span className="bg-[#007acc] text-white text-[9px] rounded-full px-1.5">
+            <span className="bg-primary text-primary-fg text-[9px] rounded-full px-1.5">
               {ws.changes.length}
             </span>
           )}
@@ -178,39 +178,39 @@ export const FileList: React.FC = () => {
 
       {/* 历史节点信息 */}
       {isViewing && viewingNode && (
-        <div className="px-3 py-1.5 border-b border-[#333] bg-[#1a1a1a]">
-          <div className="text-[9px] text-[#666]">
+        <div className="px-3 py-1.5 border-b border-line-soft bg-code">
+          <div className="text-[9px] text-faint">
             {new Date(viewingNode.date).toLocaleString('zh-CN')}
           </div>
-          <div className="text-[10px] text-[#aaa] truncate">{viewingNode.message}</div>
-          <div className="text-[9px] text-[#555]">{viewingFiles.length} 个文件改动</div>
+          <div className="text-[10px] text-muted truncate">{viewingNode.message}</div>
+          <div className="text-[9px] text-faint">{viewingFiles.length} 个文件改动</div>
         </div>
       )}
 
       {/* Files */}
       <div className="flex-1 overflow-y-auto">
         {!currentStream && (
-          <div className="text-center text-[#666] text-[11px] py-8 px-3">
+          <div className="text-center text-faint text-[11px] py-8 px-3">
             请点击右上角 ⚙ 配置工作区
           </div>
         )}
         {currentStream && !isViewing && notInited && (
-          <div className="text-center text-[#666] text-[11px] py-8 px-3">
+          <div className="text-center text-faint text-[11px] py-8 px-3">
             <div className="mb-3">工作区尚未初始化</div>
             <button
               onClick={handleInit}
               disabled={isIniting}
-              className="bg-[#007acc] hover:bg-[#1c91ea] disabled:opacity-50 text-white text-[11px] font-bold px-4 py-2 rounded"
+              className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-fg text-[11px] font-bold px-4 py-2 rounded"
             >
               {isIniting ? '初始化中...' : '初始化工作区'}
             </button>
             {isIniting && (
-              <div className="mt-2 text-[#569cd6] text-[10px]">请查看底部日志面板</div>
+              <div className="mt-2 text-primary text-[10px]">请查看底部日志面板</div>
             )}
           </div>
         )}
         {displayFiles.length === 0 && !notInited && currentStream && (
-          <div className="text-center text-[#666] text-[11px] py-8">
+          <div className="text-center text-faint text-[11px] py-8">
             {isViewing ? '此节点无文件改动' : '无改动文件'}
           </div>
         )}
@@ -232,25 +232,25 @@ export const FileList: React.FC = () => {
 
       {/* Actions：历史查看模式下隐藏 */}
       {!isViewing && (
-        <div className="p-2.5 border-t border-[#333] flex flex-col gap-1.5">
+        <div className="p-2.5 border-t border-line-soft flex flex-col gap-1.5">
           <button
             onClick={() => setSnapshotOpen(true)}
             disabled={isLoading || includedCount === 0}
-            className="bg-[#007acc] hover:bg-[#1c91ea] disabled:opacity-50 text-white text-[11px] font-bold py-1.5 rounded"
+            className="bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-fg text-[11px] font-bold py-1.5 rounded"
           >
             ⊙ 提交快照{ws.changes.length > 0 ? ` (${includedCount})` : ''}
           </button>
           <button
             onClick={handleSubmitPrepare}
             disabled={isLoading}
-            className="bg-[#333] hover:bg-[#3c3c3c] disabled:opacity-50 text-[#ccc] text-[11px] py-1.5 rounded border border-[#444]"
+            className="bg-chrome-2 hover:bg-chrome-2 disabled:opacity-50 text-fg text-[11px] py-1.5 rounded border border-line"
           >
             ↑ 提交到 P4
           </button>
           <button
             onClick={() => setP4SyncOpen(true)}
             disabled={isLoading}
-            className="bg-[#333] hover:bg-[#3c3c3c] disabled:opacity-50 text-[#ccc] text-[11px] py-1.5 rounded border border-[#444]"
+            className="bg-chrome-2 hover:bg-chrome-2 disabled:opacity-50 text-fg text-[11px] py-1.5 rounded border border-line"
           >
             ↓ P4 Sync
           </button>
@@ -262,7 +262,7 @@ export const FileList: React.FC = () => {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setMenu(null)} />
           <div
-            className="fixed z-50 bg-[#2d2d2d] border border-[#444] rounded py-1 shadow-xl min-w-[160px]"
+            className="fixed z-50 bg-chrome border border-line rounded py-1 shadow-xl min-w-[160px]"
             style={{ left: menu.x, top: menu.y }}
           >
             {!isViewing && (
@@ -271,7 +271,7 @@ export const FileList: React.FC = () => {
                   setDiscardFileConfirm(menu.filepath);
                   setMenu(null);
                 }}
-                className="block w-full text-left px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#3c3c3c]"
+                className="block w-full text-left px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2"
               >
                 还原此文件到上个快照
               </button>
@@ -281,7 +281,7 @@ export const FileList: React.FC = () => {
                 if (currentStream) api.openInVscode(currentStream, menu.filepath);
                 setMenu(null);
               }}
-              className="block w-full text-left px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#3c3c3c]"
+              className="block w-full text-left px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2"
             >
               在 VSCode 中打开
             </button>
@@ -290,7 +290,7 @@ export const FileList: React.FC = () => {
                 if (currentStream) api.openInExplorer(currentStream, menu.filepath);
                 setMenu(null);
               }}
-              className="block w-full text-left px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#3c3c3c]"
+              className="block w-full text-left px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2"
             >
               在资源管理器中打开
             </button>

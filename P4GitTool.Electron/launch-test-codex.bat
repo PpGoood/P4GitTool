@@ -10,4 +10,4 @@ set P4GIT_ENABLE_CODEX=1
 if not exist "%EXE_DIR%\workspaces" mkdir "%EXE_DIR%\workspaces"
 copy /Y "%CONFIG_SRC%" "%CONFIG_DST%" >nul 2>&1
 
-start "" "%EXE_DIR%\P4Git Tool.exe"
+start "" "%EXE_DIR%\P4Git Tool.exe" --disable-gpu

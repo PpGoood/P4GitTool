@@ -30,28 +30,28 @@ export const ConfirmDialog: React.FC<Props> = ({
   if (!open) return null;
 
   const confirmClass = {
-    primary: 'bg-[#007acc] hover:bg-[#1c91ea]',
-    danger:  'bg-[#f44747] hover:bg-[#e03030]',
-    warning: 'bg-[#cca700] hover:bg-[#e0b800] text-black',
+    primary: 'bg-primary hover:bg-primary-hover',
+    danger:  'bg-danger hover:bg-danger-hover',
+    warning: 'bg-warning hover:bg-warning-hover text-warning-fg',
   }[confirmVariant];
 
   return (
     <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center">
-      <div className="bg-[#252526] border border-[#444] rounded-lg w-[440px] p-5">
+      <div className="bg-surface border border-line rounded-lg w-[440px] p-5">
         <h3 className="text-[14px] font-bold text-white mb-3">{title}</h3>
-        <p className="text-[11px] text-[#ccc] mb-2">{message}</p>
+        <p className="text-[11px] text-fg mb-2">{message}</p>
         {detail && (
-          <p className="text-[11px] text-[#888] mb-2">{detail}</p>
+          <p className="text-[11px] text-muted mb-2">{detail}</p>
         )}
         {disabled && disabledReason && (
-          <div className="bg-[#f4877122] border border-[#f4877144] rounded p-2 text-[11px] text-[#f48771] mb-2">
+          <div className="bg-danger/15 border border-danger/25 rounded p-2 text-[11px] text-danger mb-2">
             {disabledReason}
           </div>
         )}
         <div className="flex justify-end gap-2 mt-4">
           <button
             onClick={onClose}
-            className="px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#333] rounded"
+            className="px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2 rounded"
           >
             {cancelText}
           </button>

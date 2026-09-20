@@ -18,12 +18,34 @@ function rlog(msg: string) {
   }
 }
 
-function getBaseUrl(): string {
-  return `http://127.0.0.1:${API_PORT}`;
+let resolvedApiPort: number | null = null;
+
+async function getApiPort(): Promise<number> {
+  if (resolvedApiPort !== null) return resolvedApiPort;
+  // Test-only override: e.g. http://localhost:5173/?apiPort=7147
+  if (typeof window !== 'undefined') {
+    const q = new URLSearchParams(window.location.search).get('apiPort');
+    if (q && /^\d+$/.test(q)) {
+      resolvedApiPort = Number(q);
+      return resolvedApiPort;
+    }
+  }
+  try {
+    const port = await window.electron?.getApiPort();
+    if (typeof port === 'number' && port > 0) resolvedApiPort = port;
+  } catch {
+    // fall back to the fixed default port below
+  }
+  if (resolvedApiPort === null) resolvedApiPort = API_PORT;
+  return resolvedApiPort;
+}
+
+async function getBaseUrl(): Promise<string> {
+  return `http://127.0.0.1:${await getApiPort()}`;
 }
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const url = `${getBaseUrl()}/api${path}`;
+  const url = `${await getBaseUrl()}/api${path}`;
   rlog(`REQ ${method} ${url}`);
   try {
     const res = await fetch(url, {
@@ -253,8 +275,10 @@ export const api = {
   subscribeEvents: (
     onEvent: (e: AppEvent) => void,
     onError?: (reason: string) => void,
-  ): (() => void) => {
-    const url = `${getBaseUrl()}/api/events`;
+  ): Promise<() => void> => {
+    return (async () => {
+    const base = await getBaseUrl();
+    const url = `${base}/api/events`;
     rlog(`SSE 连接: ${url}`);
     const es = new EventSource(url);
     // EventSource 会自动重连。readyState 进入 CLOSED 前都视作瞬时断开。
@@ -282,5 +306,6 @@ export const api = {
       } catch {}
     };
     return () => es.close();
+    })();
   },
 };

@@ -70,13 +70,13 @@ export const Timeline: React.FC = () => {
     <>
       <div
         onClick={toggle}
-        className="h-8 bg-[#252526] border-b border-[#333] flex items-center px-3 gap-2 cursor-pointer select-none hover:bg-[#2a2d2e]"
+        className="h-8 bg-surface border-b border-line-soft flex items-center px-3 gap-2 cursor-pointer select-none hover:bg-chrome"
       >
-        <span className="text-[10px] font-bold text-[#707070] tracking-wider uppercase">
+        <span className="text-[10px] font-bold text-faint tracking-wider uppercase">
           ⏱ 快照时间线
         </span>
         {!collapsed && (
-          <span className="text-[10px] text-[#555]">
+          <span className="text-[10px] text-faint">
             {isViewing ? '· 历史查看中' : '· 点击节点查看历史'}
           </span>
         )}
@@ -84,12 +84,12 @@ export const Timeline: React.FC = () => {
           <button
             onClick={(e) => { e.stopPropagation(); setFilterManual(!filterManual); }}
             title={filterManual ? '显示全部节点' : '只显示手动快照'}
-            className={`ml-2 p-0.5 rounded transition-colors ${filterManual ? 'text-[#cca700] bg-[#cca70022]' : 'text-[#555] hover:text-[#999]'}`}
+            className={`ml-2 p-0.5 rounded transition-colors ${filterManual ? 'text-warning bg-warning/15' : 'text-faint hover:text-muted'}`}
           >
             <Filter size={11} />
           </button>
         )}
-        <span className="ml-auto text-[#555]">
+        <span className="ml-auto text-faint">
           {collapsed ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
@@ -97,7 +97,7 @@ export const Timeline: React.FC = () => {
       {!collapsed && (
         <div
           ref={scrollRef}
-          className="h-[130px] bg-[#1e1e1e] overflow-x-auto overflow-y-hidden border-b border-[#333]"
+          className="h-[130px] bg-background overflow-x-auto overflow-y-hidden border-b border-line-soft"
           style={{ scrollbarWidth: 'thin', scrollbarColor: '#444 #1e1e1e' }}
         >
           <div
@@ -107,7 +107,7 @@ export const Timeline: React.FC = () => {
             {/* 横线：从第一个节点圆心到工作区节点圆心 */}
             {ws.snapshots.length > 0 && (
               <div
-                className="absolute bg-[#3a3a3a]"
+                className="absolute bg-chrome-2"
                 style={{
                   height: '2px',
                   top: `${NODE_TOP}px`,
@@ -149,8 +149,8 @@ export const Timeline: React.FC = () => {
 
                     {/* 标签 */}
                     <div className="mt-2 text-center w-[92px]">
-                      <div className="text-[9px] text-[#555] mb-0.5">{formatTime(s.date)}</div>
-                      <div className={`text-[10px] truncate ${isSelected ? 'text-[#569cd6]' : 'text-[#999]'}`}>
+                      <div className="text-[9px] text-faint mb-0.5">{formatTime(s.date)}</div>
+                      <div className={`text-[10px] truncate ${isSelected ? 'text-primary' : 'text-muted'}`}>
                         {shortMsg(s.message)}
                       </div>
                       <div
@@ -166,8 +166,8 @@ export const Timeline: React.FC = () => {
                         title={copiedHash === s.hash ? '已复制' : `复制 ${s.hash.slice(0, 7)}`}
                         className={`mt-1 p-0.5 rounded transition-all ${
                           copiedHash === s.hash
-                            ? 'opacity-100 text-[#4ec9b0]'
-                            : 'opacity-0 group-hover:opacity-100 text-[#555] hover:text-[#ccc] hover:bg-[#333]'
+                            ? 'opacity-100 text-success'
+                            : 'opacity-0 group-hover:opacity-100 text-faint hover:text-fg hover:bg-chrome-2'
                         }`}
                       >
                         {copiedHash === s.hash
@@ -202,8 +202,8 @@ export const Timeline: React.FC = () => {
                       }}
                     />
                     <div className="mt-2 text-center w-[92px]">
-                      <div className="text-[9px] text-[#555] mb-0.5">现在</div>
-                      <div className={`text-[10px] truncate ${hasChanges ? 'text-[#c586c0]' : 'text-[#888]'}`}>
+                      <div className="text-[9px] text-faint mb-0.5">现在</div>
+                      <div className={`text-[10px] truncate ${hasChanges ? 'text-accent' : 'text-muted'}`}>
                         {hasChanges ? `${ws.changes.length} 个改动` : '无改动'}
                       </div>
                       <div
@@ -228,30 +228,30 @@ export const Timeline: React.FC = () => {
         <>
           <div className="fixed inset-0 z-40" onClick={() => setCtxMenu(null)} />
           <div
-            className="fixed z-50 bg-[#2d2d2d] border border-[#444] rounded py-1 shadow-xl min-w-[170px]"
+            className="fixed z-50 bg-chrome border border-line rounded py-1 shadow-xl min-w-[170px]"
             style={{ left: ctxMenu.x, top: ctxMenu.y }}
           >
             <button
               onClick={() => { viewNode(ctxMenu.node); setCtxMenu(null); }}
-              className="block w-full text-left px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#3c3c3c]"
+              className="block w-full text-left px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2"
             >
               查看此节点改动
             </button>
             {(config?.streams.length ?? 0) > 1 && (
               <>
-                <div className="h-px bg-[#444] my-1" />
+                <div className="h-px bg-chrome-2 my-1" />
                 <button
                   onClick={() => { setSyncTarget(ctxMenu.node); setCtxMenu(null); }}
-                  className="block w-full text-left px-3 py-1.5 text-[11px] text-[#4ec9b0] font-bold hover:bg-[#3c3c3c]"
+                  className="block w-full text-left px-3 py-1.5 text-[11px] text-success font-bold hover:bg-chrome-2"
                 >
                   ⇄ 同步到其他工作区
                 </button>
               </>
             )}
-            <div className="h-px bg-[#444] my-1" />
+            <div className="h-px bg-chrome-2 my-1" />
             <button
               onClick={(e) => { handleCopy(e, ctxMenu.node.hash); setCtxMenu(null); }}
-              className="block w-full text-left px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#3c3c3c]"
+              className="block w-full text-left px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2"
             >
               复制 Hash
             </button>
@@ -262,18 +262,18 @@ export const Timeline: React.FC = () => {
       {/* 同步确认弹窗 */}
       {syncTarget && (
         <div className="fixed inset-0 z-[100] bg-black/60 flex items-center justify-center">
-          <div className="bg-[#252526] border border-[#444] rounded-lg w-[380px] p-5">
+          <div className="bg-surface border border-line rounded-lg w-[380px] p-5">
             <h3 className="text-[14px] font-bold text-white mb-2">⇄ 同步快照到其他工作区</h3>
-            <p className="text-[11px] text-[#888] mb-3">将此快照的改动以 patch 形式应用到目标工作区（不影响源工作区）</p>
-            <div className="bg-[#1e1e1e] border border-[#333] rounded p-2.5 mb-3 text-[11px]">
-              <div className="flex justify-between mb-1"><span className="text-[#888]">源快照</span><span className="text-[#ccc]">{syncTarget.message.slice(0, 30)}</span></div>
-              <div className="flex justify-between mb-1"><span className="text-[#888]">源 stream</span><span className="text-[#ccc]">{currentStream}</span></div>
-              <div className="flex justify-between"><span className="text-[#888]">改动文件数</span><span className="text-[#ccc]">{syncTarget.fileCount} 个文件</span></div>
+            <p className="text-[11px] text-muted mb-3">将此快照的改动以 patch 形式应用到目标工作区（不影响源工作区）</p>
+            <div className="bg-background border border-line-soft rounded p-2.5 mb-3 text-[11px]">
+              <div className="flex justify-between mb-1"><span className="text-muted">源快照</span><span className="text-fg">{syncTarget.message.slice(0, 30)}</span></div>
+              <div className="flex justify-between mb-1"><span className="text-muted">源 stream</span><span className="text-fg">{currentStream}</span></div>
+              <div className="flex justify-between"><span className="text-muted">改动文件数</span><span className="text-fg">{syncTarget.fileCount} 个文件</span></div>
             </div>
-            <label className="text-[11px] text-[#888] block mb-1">目标工作区</label>
+            <label className="text-[11px] text-muted block mb-1">目标工作区</label>
             <select
               id="sync-target-select"
-              className="w-full bg-[#1e1e1e] border border-[#444] text-[#ccc] p-2 rounded text-[12px] mb-4"
+              className="w-full bg-background border border-line text-fg p-2 rounded text-[12px] mb-4"
               defaultValue={config?.streams.find(s => s.name !== currentStream)?.name ?? ''}
             >
               {config?.streams.filter(s => s.name !== currentStream).map(s => (
@@ -283,7 +283,7 @@ export const Timeline: React.FC = () => {
             <div className="flex justify-end gap-2">
               <button
                 onClick={() => setSyncTarget(null)}
-                className="px-3 py-1.5 text-[11px] text-[#ccc] hover:bg-[#333] rounded"
+                className="px-3 py-1.5 text-[11px] text-fg hover:bg-chrome-2 rounded"
               >
                 取消
               </button>
@@ -310,7 +310,7 @@ export const Timeline: React.FC = () => {
                     setSyncTarget(null);
                   }
                 }}
-                className="px-3 py-1.5 bg-[#007acc] hover:bg-[#1c91ea] disabled:opacity-50 text-white text-[11px] font-bold rounded"
+                className="px-3 py-1.5 bg-primary hover:bg-primary-hover disabled:opacity-50 text-primary-fg text-[11px] font-bold rounded"
               >
                 {syncing ? '同步中...' : '确认同步'}
               </button>

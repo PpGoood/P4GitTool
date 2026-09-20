@@ -1,0 +1,84 @@
+{
+  "schemaVersion": 1,
+  "engineVersion": "4.0.0",
+  "engineRevision": "sha256:36f66a8b1754e2558d43f7a314b6427fa16cb0e80d25c80c8912c1d768f241b9",
+  "generatedAt": "2026-08-13T11:13:39.218Z",
+  "selection": {
+    "agent": "codex",
+    "grammar": "technical-instrument",
+    "grammarSource": "built-in:technical-instrument",
+    "fallback": "technical-instrument",
+    "adapter": "product-ui",
+    "domain": "developer-tools",
+    "page": "dashboard",
+    "recipe": "developer-platform",
+    "recipeSelection": "developer-platform",
+    "palette": "cobalt-instrument",
+    "paletteSelection": "auto",
+    "paletteGeneration": {
+      "keyColor": "#007ACC",
+      "mode": "dark",
+      "character": "balanced",
+      "harmony": "auto",
+      "temperature": "neutral"
+    },
+    "profile": "none"
+  },
+  "bundle": {
+    "path": ".styleseed/effective-rules.md",
+    "sha256": "c01764a1e3579a2c0abd51bf35a6cbd48860463d0b803b9090b48e2b335be559",
+    "bytes": 17961
+  },
+  "sources": [
+    {
+      "id": "agent-execution",
+      "sha256": "dfe4b0a2de36209ca50a04b39e35c248ac13fb8b059428fdb68a484cffc190cb",
+      "bytes": 329
+    },
+    {
+      "id": "core",
+      "sha256": "6002465c13e879fb190387117049eb4484a3ce908c9f8af1648882c870194266",
+      "bytes": 5394
+    },
+    {
+      "id": "grammar",
+      "sha256": "d1c0daadd01bb0bd9c507edf377ecf1c5a1f906132711752557ed1318cf83dee",
+      "bytes": 903
+    },
+    {
+      "id": "adapter",
+      "sha256": "7b5b5c34b0b235dca329e6384ccb94c66ee65a348bbe7142277ae7bbda3c13b0",
+      "bytes": 714
+    },
+    {
+      "id": "domain",
+      "sha256": "75abbca1f53f589841658c4f596bc5b5fe4ea6f768cf72e0ddd078950668dd16",
+      "bytes": 849
+    },
+    {
+      "id": "page",
+      "sha256": "dad3ba4be04cf4ce9cb7457fc0fe22dac9d45c70618650a667b08fd1fa72a42a",
+      "bytes": 785
+    },
+    {
+      "id": "recipe",
+      "sha256": "69854f65ad674e20973e08c03f95aaf6fe5a794a9c6fb6f696f6a9bd57a87053",
+      "bytes": 1216
+    },
+    {
+      "id": "palette",
+      "sha256": "0a4e0c8a3029d035f7e942708f5adcaaeba23b33c6678b635f687ba649d91108",
+      "bytes": 2230
+    },
+    {
+      "id": "lock",
+      "sha256": "c4de28b0e0c2d694c1e03e4a74dbac259450f22c7fc7a732c0df516cdc5a8ccf",
+      "bytes": 1046
+    },
+    {
+      "id": "craft",
+      "sha256": "9f8b9c38d3ec1dc6d476a149b7c3502b27c51cbb55bce397a696b44335a22d21",
+      "bytes": 3564
+    }
+  ]
+}

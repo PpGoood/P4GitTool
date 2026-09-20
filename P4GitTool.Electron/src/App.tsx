@@ -43,32 +43,32 @@ const App: React.FC = () => {
   }, [config]);
 
   return (
-    <div className="h-screen w-screen flex flex-col bg-[#1e1e1e] text-[#ccc] overflow-hidden">
+    <div className="h-screen w-screen flex flex-col bg-background text-fg overflow-hidden">
       <TabBar onOpenConfig={() => setConfigOpen(true)} />
 
       {/* 全局操作遮罩 */}
       {isLoading && loadingOp && (
         <div className="fixed inset-0 z-[100] bg-black/50 flex flex-col items-center justify-center gap-4">
-          <div className="bg-[#252526] border border-[#444] rounded-lg px-8 py-6 flex flex-col items-center gap-4 min-w-[320px] max-w-[480px]">
+          <div className="bg-surface border border-line rounded-lg px-8 py-6 flex flex-col items-center gap-4 min-w-[320px] max-w-[480px]">
             <div className="flex items-center gap-3">
-              <div className="w-5 h-5 border-2 border-[#007acc] border-t-transparent rounded-full animate-spin" />
-              <span className="text-[#ccc] text-[13px] font-bold">
+              <div className="w-5 h-5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
+              <span className="text-fg text-[13px] font-bold">
                 {LOADING_MESSAGES[loadingOp] ?? '处理中...'}
               </span>
             </div>
             {logs.length > 0 && (
-              <div className="w-full bg-[#1a1a1a] rounded p-3 font-mono text-[10px] max-h-[120px] overflow-y-auto">
+              <div className="w-full bg-code rounded p-3 font-mono text-[10px] max-h-[120px] overflow-y-auto">
                 {logs.slice(-6).map((l, i) => (
                   <div key={i} className={
-                    /\[ERROR\]/i.test(l) ? 'text-[#f48771]' :
-                    /\[OK\]/i.test(l) ? 'text-[#4ec9b0]' :
-                    /\[WARN\]/i.test(l) ? 'text-[#cca700]' :
-                    'text-[#888]'
+                    /\[ERROR\]/i.test(l) ? 'text-danger' :
+                    /\[OK\]/i.test(l) ? 'text-success' :
+                    /\[WARN\]/i.test(l) ? 'text-warning' :
+                    'text-muted'
                   }>{l}</div>
                 ))}
               </div>
             )}
-            <p className="text-[#666] text-[10px]">请勿关闭窗口或重复点击</p>
+            <p className="text-faint text-[10px]">请勿关闭窗口或重复点击</p>
           </div>
         </div>
       )}

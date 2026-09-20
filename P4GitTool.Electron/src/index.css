@@ -1,27 +1,89 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
 @import "tailwindcss";
 
-@theme {
+/* StyleSeed semantic tokens mapped to the stable VS Code palette (visual parity) */
+:root {
+  --bg: #1e1e1e;
+  --surface: #252526;
+  --panel: #252526;
+  --code: #1a1a1a;
+  --chrome: #2d2d2d;
+  --chrome-2: #3c3c3c;
+  --line: #444444;
+  --line-soft: #333333;
+  --fg: #cccccc;
+  --muted: #888888;
+  --faint: #666666;
+  --primary: #007acc;
+  --primary-hover: #1c91ea;
+  --primary-fg: #ffffff;
+  --focus: #9cdcfe;
+  --accent: #c586c0;
+  --accent-fg: #ffffff;
+  --success: #4ec9b0;
+  --success-fg: #ffffff;
+  --warning: #cca700;
+  --warning-fg: #000000;
+  --warning-hover: #e0b800;
+  --danger: #f48771;
+  --danger-fg: #ffffff;
+  --danger-hover: #e03030;
+  --scrollbar: #333333;
+  --scrollbar-hover: #4a4a4a;
+}
+
+@theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-background: var(--bg);
+  --color-surface: var(--surface);
+  --color-panel: var(--panel);
+  --color-code: var(--code);
+  --color-chrome: var(--chrome);
+  --color-chrome-2: var(--chrome-2);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-fg: var(--primary-fg);
+  --color-focus: var(--focus);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-success: var(--success);
+  --color-success-fg: var(--success-fg);
+  --color-warning: var(--warning);
+  --color-warning-fg: var(--warning-fg);
+  --color-warning-hover: var(--warning-hover);
+  --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
+  --color-danger-hover: var(--danger-hover);
 }
 
 @layer base {
   body {
-    @apply font-sans bg-[#1e1e1e] text-[#d4d4d4] antialiased overflow-hidden;
+    @apply font-sans bg-background text-fg antialiased overflow-hidden;
   }
 
   ::-webkit-scrollbar { width: 10px; height: 10px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb {
-    background: #333333;
+    background: var(--scrollbar);
     border: 2px solid transparent;
     background-clip: content-box;
     border-radius: 10px;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: #4a4a4a;
+    background: var(--scrollbar-hover);
     background-clip: content-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
   }
 }
 

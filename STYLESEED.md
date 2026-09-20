@@ -1,0 +1,28 @@
+# StyleSeed — Design Lock
+<!-- Selections persist here. This file cannot waive StyleSeed core invariants. -->
+- App domain: developer-tools
+- Surface: desktop-app
+- Surface adapter: product-ui
+- Page type: dashboard
+- Output grammar: technical-instrument
+- Grammar path: built-in:engine/RULESETS.md
+- Grammar fallback: technical-instrument
+- Reference confidence: n/a
+- Brand recipe: developer-platform
+- Palette recipe: auto
+- Key color: #007ACC
+- Primary action: #007ACC
+- Palette character: balanced
+- Palette mode: dark
+- Palette harmony: auto
+- Surface temperature: neutral
+- Aesthetic profile: none
+- Skin: custom
+- Font: Inter + JetBrains Mono
+- Radius: crisp · 4px
+- Elevation: light=tonal grouping + restrained shadow · dark=tonal ramp + hairline
+- Density: compact
+- Motion: near-instant, non-blocking, subtle
+- Imagery/data role: evidence surfaces dominate; no decorative imagery
+- Signature move: one inspectable evidence strip connecting status to diagnosis
+- Locked: 2026-08-13

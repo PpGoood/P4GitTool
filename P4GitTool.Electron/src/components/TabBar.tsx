@@ -25,11 +25,11 @@ export const TabBar: React.FC<Props> = ({ onOpenConfig }) => {
 
   return (
     <div
-      className="h-[38px] bg-[#2d2d2d] flex items-center px-3 gap-2 border-b border-[#141414] select-none"
+      className="h-[38px] bg-chrome flex items-center px-3 gap-2 border-b border-line-soft select-none"
       style={{ WebkitAppRegion: 'drag' } as React.CSSProperties}
     >
-      <span className="text-[#007acc] text-[13px] font-bold" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>⬡ P4Git</span>
-      <div className="w-px h-4 bg-[#444] mx-1" />
+      <span className="text-primary text-[13px] font-bold" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>⬡ P4Git</span>
+      <div className="w-px h-4 bg-chrome-2 mx-1" />
 
       <div className="flex items-stretch h-full" style={{ WebkitAppRegion: 'no-drag' } as React.CSSProperties}>
         {streams.map((s) => {
@@ -42,13 +42,13 @@ export const TabBar: React.FC<Props> = ({ onOpenConfig }) => {
               className={`
                 relative px-4 text-[11px] cursor-pointer transition-colors
                 ${active
-                  ? 'bg-[#1e1e1e] text-white border-t-2 border-[#007acc]'
-                  : 'text-[#888] hover:text-[#ccc] hover:bg-[#333]'}
+                  ? 'bg-background text-fg border-t-2 border-primary'
+                  : 'text-muted hover:text-fg hover:bg-chrome-2'}
               `}
             >
               {s.name}
               {count > 0 && (
-                <span className="absolute top-1 right-1 bg-[#cca700] text-black text-[8px] font-bold rounded-full px-1">
+                <span className="absolute top-1 right-1 bg-warning text-warning-fg text-[8px] font-bold rounded-full px-1">
                   {count}
                 </span>
               )}
@@ -61,14 +61,14 @@ export const TabBar: React.FC<Props> = ({ onOpenConfig }) => {
         <button
           onClick={() => currentStream && api.openProjectInVscode(currentStream)}
           title="在 VSCode 中打开当前工作区"
-          className="w-7 h-7 flex items-center justify-center text-[#888] hover:text-[#ccc] hover:bg-[#3c3c3c] rounded"
+          className="w-7 h-7 flex items-center justify-center text-muted hover:text-fg hover:bg-chrome-2 rounded"
         >
           <Code2 size={15} />
         </button>
         <button
           onClick={() => currentStream && api.openClaude(currentStream)}
           title="在当前工作区打开 Claude（恢复历史对话）"
-          className="w-7 h-7 flex items-center justify-center text-[#888] hover:text-[#ccc] hover:bg-[#3c3c3c] rounded"
+          className="w-7 h-7 flex items-center justify-center text-muted hover:text-fg hover:bg-chrome-2 rounded"
         >
           <Terminal size={15} />
         </button>
@@ -76,7 +76,7 @@ export const TabBar: React.FC<Props> = ({ onOpenConfig }) => {
           <button
             onClick={() => currentStream && api.openCodex(currentStream)}
             title="在当前工作区用 Codex 客户端打开项目"
-            className="w-7 h-7 flex items-center justify-center text-[#888] hover:text-[#ccc] hover:bg-[#3c3c3c] rounded"
+            className="w-7 h-7 flex items-center justify-center text-muted hover:text-fg hover:bg-chrome-2 rounded"
           >
             <GptIcon size={15} />
           </button>
@@ -84,14 +84,14 @@ export const TabBar: React.FC<Props> = ({ onOpenConfig }) => {
         <button
           onClick={() => currentStream && refreshWorkspace(currentStream)}
           title="刷新"
-          className="w-7 h-7 flex items-center justify-center text-[#888] hover:text-[#ccc] hover:bg-[#3c3c3c] rounded"
+          className="w-7 h-7 flex items-center justify-center text-muted hover:text-fg hover:bg-chrome-2 rounded"
         >
           <RefreshCcw size={14} />
         </button>
         <button
           onClick={onOpenConfig}
           title="设置"
-          className="w-7 h-7 flex items-center justify-center text-[#888] hover:text-[#ccc] hover:bg-[#3c3c3c] rounded"
+          className="w-7 h-7 flex items-center justify-center text-muted hover:text-fg hover:bg-chrome-2 rounded"
         >
           <Settings size={14} />
         </button>

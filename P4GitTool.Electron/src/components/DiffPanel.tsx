@@ -22,7 +22,7 @@ export const DiffPanel: React.FC = () => {
 
   if (!selectedFile) {
     return (
-      <div className="flex-1 flex items-center justify-center text-[#555] text-[12px]">
+      <div className="flex-1 flex items-center justify-center text-faint text-[12px]">
         选择左侧文件查看改动内容
       </div>
     );
@@ -31,13 +31,13 @@ export const DiffPanel: React.FC = () => {
   if (!diff) {
     if (isLoading) {
       return (
-        <div className="flex-1 flex items-center justify-center text-[#555] text-[12px]">
+        <div className="flex-1 flex items-center justify-center text-faint text-[12px]">
           加载中...
         </div>
       );
     }
     return (
-      <div className="flex-1 flex items-center justify-center text-[#555] text-[12px]">
+      <div className="flex-1 flex items-center justify-center text-faint text-[12px]">
         {isViewing ? '此文件在该节点无内容差异' : '无法加载 diff（可能是新增文件或工作区未初始化）'}
       </div>
     );
@@ -49,13 +49,13 @@ export const DiffPanel: React.FC = () => {
 
     return (
       <div key={hunkIndex} className="mb-4">
-        <div className="group px-4 py-1 bg-[#569cd614] flex items-center justify-between sticky top-0">
-          <span className="text-[#569cd6] text-[10px] font-mono">{hunk.header}</span>
+        <div className="group px-4 py-1 bg-primary/10 flex items-center justify-between sticky top-0">
+          <span className="text-primary text-[10px] font-mono">{hunk.header}</span>
           {/* 历史查看模式下不显示 Discard 按钮 */}
           {!isViewing && (
             <button
               onClick={() => setDiscardHunkTarget({ filepath: ws.selectedFile!, hunkIndex })}
-              className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] text-[#888] hover:text-[#f48771] px-2 py-0.5 rounded hover:bg-[#3c3c3c]"
+              className="opacity-0 group-hover:opacity-100 transition-opacity flex items-center gap-1 text-[10px] text-muted hover:text-danger px-2 py-0.5 rounded hover:bg-chrome-2"
             >
               <RotateCcw size={10} /> Discard hunk
             </button>
@@ -67,8 +67,8 @@ export const DiffPanel: React.FC = () => {
             const isAdd = l.type === 'add';
             const isDel = l.type === 'del';
             const isCtx = l.type === 'ctx';
-            const bg = isAdd ? 'bg-[#4ec9b014]' : isDel ? 'bg-[#f4877114]' : '';
-            const color = isAdd ? 'text-[#4ec9b0]' : isDel ? 'text-[#f48771]' : 'text-[#888]';
+            const bg = isAdd ? 'bg-success/10' : isDel ? 'bg-danger/10' : '';
+            const color = isAdd ? 'text-success' : isDel ? 'text-danger' : 'text-muted';
             const sign = isAdd ? '+' : isDel ? '-' : ' ';
 
             let lnOld: number | string = ' ';
@@ -79,10 +79,10 @@ export const DiffPanel: React.FC = () => {
 
             return (
               <div key={lineIndex} className={`px-4 flex gap-3 ${bg} ${color}`}>
-                <span className="text-[#444] w-6 text-right select-none">
+                <span className="text-faint w-6 text-right select-none">
                   {typeof lnOld === 'number' ? lnOld : ''}
                 </span>
-                <span className="text-[#444] w-6 text-right select-none">
+                <span className="text-faint w-6 text-right select-none">
                   {typeof lnNew === 'number' ? lnNew : ''}
                 </span>
                 <span className="w-3 select-none">{sign}</span>
@@ -97,19 +97,19 @@ export const DiffPanel: React.FC = () => {
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
-      <div className="px-3 py-1.5 bg-[#252526] border-b border-[#333] flex items-center gap-2 text-[11px]">
-        <span className="text-[#ccc] font-bold">{selectedFile}</span>
+      <div className="px-3 py-1.5 bg-surface border-b border-line-soft flex items-center gap-2 text-[11px]">
+        <span className="text-fg font-bold">{selectedFile}</span>
         {isViewing && (
-          <span className="text-[#569cd6] text-[10px] ml-1">· 历史查看</span>
+          <span className="text-primary text-[10px] ml-1">· 历史查看</span>
         )}
-        <span className="ml-auto text-[10px] text-[#555]">
+        <span className="ml-auto text-[10px] text-faint">
           {diff.hunks.length} hunk{diff.hunks.length > 1 ? 's' : ''}
         </span>
       </div>
 
       <div className="flex-1 overflow-auto pt-2 pb-4">
         {diff.hunks.length === 0 ? (
-          <div className="text-center text-[#555] text-[12px] py-8">无内容差异</div>
+          <div className="text-center text-faint text-[12px] py-8">无内容差异</div>
         ) : (
           diff.hunks.map((h, i) => renderHunk(h, i))
         )}

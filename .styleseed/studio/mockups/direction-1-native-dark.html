@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>Direction 1 ? Native Dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#020407; --surface:#0A0C0F; --panel:#0D1116; --chrome:#141A20;
+  --border:#313941; --border-soft:#1E242C; --fg:#EFF2F5; --muted:#A0A5AA; --faint:#6C7480;
+  --primary:#63B4FF; --primary-fg:#020305; --accent:#BAAEFF; --focus:#95C9FF;
+  --success:#73D083; --warning:#E1AD57; --danger:#FF968A;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1600px;height:1000px;overflow:hidden}
+body{font:13px/1.45 Inter,system-ui,sans-serif;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+/* title bar */
+.titlebar{height:34px;display:flex;align-items:center;gap:10px;background:var(--chrome);border-bottom:1px solid var(--border-soft);padding:0 12px;flex:none}
+.brandmark{width:14px;height:14px;border-radius:3px;background:linear-gradient(135deg,var(--primary),#1B7FD4);box-shadow:0 0 0 1px rgba(99,180,255,.25)}
+.titlebar .app{font-weight:600;font-size:12px;letter-spacing:.2px}
+.titlebar .ws{font-size:11px;color:var(--muted);margin-left:auto}
+.winbtn{width:26px;height:20px;display:grid;place-items:center;border-radius:4px;color:var(--muted);font-size:11px}
+.winbtn:hover{background:#1D252E;color:var(--fg)}
+/* tab bar */
+.tabs{height:40px;display:flex;align-items:stretch;gap:2px;background:var(--surface);border-bottom:1px solid var(--border);padding:0 8px;flex:none}
+.tab{display:flex;align-items:center;gap:6px;padding:0 12px;color:var(--muted);font-size:12.5px;border-bottom:2px solid transparent;cursor:default}
+.tab .dot{width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.tab.active{color:var(--fg);border-bottom-color:var(--primary)}
+.tab.active .dot{background:var(--success)}
+.tab-add{display:flex;align-items:center;padding:0 10px;color:var(--faint);cursor:default}
+.tab-side{margin-left:auto;display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12px}
+.icon{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;gap:5px;height:22px;padding:0 8px;border:1px solid var(--border);border-radius:4px;background:var(--chrome);font-size:11px;color:var(--muted)}
+/* main */
+.main{flex:1;display:flex;min-height:0}
+.filelist{width:282px;flex:none;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;min-height:0}
+.panelhead{display:flex;align-items:center;gap:6px;height:34px;padding:0 10px;border-bottom:1px solid var(--border-soft);flex:none}
+.panelhead .kicker{font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--muted)}
+.panelhead .badge{font-size:10px;font-family:"JetBrains Mono",monospace;color:var(--primary);border:1px solid var(--border);border-radius:9px;padding:1px 7px}
+.panelhead .spacer{flex:1}
+.actions{display:flex;gap:6px;padding:10px;border-bottom:1px solid var(--border-soft);flex:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:24px;padding:0 9px;border-radius:4px;border:1px solid var(--border);background:var(--chrome);color:var(--fg);font-size:12px;font-weight:500;cursor:default}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:var(--primary-fg)}
+.btn.ghost{background:transparent;color:var(--muted)}
+.btn.small{height:22px;padding:0 8px;font-size:11px}
+.fgroup{padding:12px 10px 4px}
+.fgrouphead{display:flex;justify-content:space-between;font-size:10.5px;font-weight:700;letter-spacing:.6px;color:var(--faint);text-transform:uppercase;margin-bottom:5px}
+.fgrouphead span:last-child{font-family:"JetBrains Mono",monospace;font-weight:500}
+.frow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:4px;margin-bottom:2px;border:1px solid transparent}
+.frow:hover{background:var(--chrome)}
+.frow.sel{background:#0F1A24;border-color:rgba(99,180,255,.35)}
+.fstatus{width:16px;height:16px;border-radius:4px;display:grid;place-items:center;font:700 10px "JetBrains Mono",monospace;flex:none}
+.fstatus.mod{color:var(--warning);background:rgba(225,173,87,.12);border:1px solid rgba(225,173,87,.35)}
+.fstatus.add{color:var(--success);background:rgba(115,208,131,.12);border:1px solid rgba(115,208,131,.35)}
+.fmeta{flex:1;min-width:0}
+.fpath{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--fg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fnote{font-size:10px;color:var(--faint);margin-top:1px}
+.fdelta{font:500 10.5px "JetBrains Mono",monospace;color:var(--muted);flex:none}
+.fdelta.pos{color:var(--success)} .fdelta.neg{color:var(--danger)}
+.flistfoot{margin-top:auto;border-top:1px solid var(--border-soft);padding:10px;font-size:11px;color:var(--muted)}
+.flistfoot .mono{color:var(--primary)}
+/* diff */
+.diff{flex:1;display:flex;flex-direction:column;background:var(--bg);min-width:0}
+.diffhead{background:var(--surface);border-bottom:1px solid var(--border);padding:10px 14px;flex:none}
+.difftitle{display:flex;align-items:center;gap:9px}
+.difftitle .fileicon{width:18px;height:18px;color:var(--primary)}
+.diffname{font:600 13.5px "JetBrains Mono",monospace}
+.dstat{display:flex;gap:9px;font:500 11.5px "JetBrains Mono",monospace;margin-left:auto}
+.dstat .add{color:var(--success)} .dstat .del{color:var(--danger)}
+.evidence{margin-top:9px;display:flex;align-items:center;gap:7px;padding:7px 9px;background:var(--panel);border:1px solid var(--border-soft);border-radius:4px;font-size:11.5px;color:var(--muted)}
+.evidence .dot{width:7px;height:7px;border-radius:50%}
+.evidence .ok{color:var(--success)} .evidence .mono{color:var(--fg)}
+.evidence .spacer{flex:1}
+.evidence .link{color:var(--primary)}
+.diffbody{flex:1;overflow:hidden;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:20px;padding:6px 0 10px}
+.dline{display:flex;white-space:pre;padding:0 10px;border-left:2px solid transparent}
+.dline .ln{width:38px;text-align:right;color:var(--faint);padding-right:12px;flex:none;user-select:none}
+.dline .dm{width:16px;text-align:center;color:var(--faint);flex:none}
+.dline .dt{color:var(--fg)}
+.dline.hunk .dt{color:var(--primary)}
+.dline.add{background:rgba(115,208,131,.08);border-left-color:rgba(115,208,131,.55)}
+.dline.add .dm,.dline.add .dt{color:#9BE1AA}
+.dline.del{background:rgba(255,150,138,.08);border-left-color:rgba(255,150,138,.55)}
+.dline.del .dm,.dline.del .dt{color:#FFB3A9}
+/* timeline */
+.timeline{height:152px;flex:none;background:var(--surface);border-top:1px solid var(--border);display:flex;flex-direction:column}
+.tlbody{flex:1;position:relative;padding:26px 18px 12px 18px}
+.tl-line{position:absolute;left:30px;right:30px;top:41px;height:1px;background:var(--border)}
+.tlnode{position:absolute;top:26px;width:150px;transform:translateX(-50%)}
+.tlnode:nth-of-type(1){left:110px}.tlnode:nth-of-type(2){left:330px}.tlnode:nth-of-type(3){left:560px}.tlnode:nth-of-type(4){left:800px}.tlnode:nth-of-type(5){left:1060px}
+.tldot{display:block;width:9px;height:9px;border-radius:50%;background:var(--chrome);border:2px solid var(--faint);margin:0 auto 7px}
+.tlnode.manual .tldot{background:var(--primary);border-color:var(--primary)}
+.tlnode.active .tldot{box-shadow:0 0 0 4px rgba(99,180,255,.18)}
+.tlmeta{text-align:center}
+.tltitle{font-size:11.5px;font-weight:600;color:var(--fg);white-space:nowrap}
+.tltime{font:10.5px "JetBrains Mono",monospace;color:var(--faint)}
+/* log */
+.log{height:102px;flex:none;background:var(--chrome);border-top:1px solid var(--border);display:flex;flex-direction:column}
+.logbody{flex:1;padding:7px 14px;font:11.5px/1.7 "JetBrains Mono",monospace;overflow:hidden}
+.logline{display:flex;gap:9px;white-space:nowrap}
+.logts{color:var(--faint)}
+.logtag{font-weight:700}
+.logtag.ok{color:var(--success)} .logtag.warn{color:var(--warning)} .logtag.err{color:var(--danger)} .logtag.info{color:var(--accent)}
+.logmsg{color:var(--muted)}
+/* status */
+.statusbar{height:26px;flex:none;display:flex;align-items:center;gap:12px;background:var(--chrome);border-top:1px solid var(--border);padding:0 12px;font-size:11px;color:var(--muted)}
+.statusbar .mono{font-size:10.5px}
+.statusbar .left{display:flex;gap:12px;align-items:center}
+.statusbar .right{margin-left:auto;display:flex;gap:12px;align-items:center}
+.statusbar .ok{color:var(--success)}
+</style></head>
+<body>
+<div class="titlebar">
+  <span class="brandmark"></span><span class="app">P4Git Tool</span>
+  <span class="ws">ProjectX_dev_git</span>
+  <span class="winbtn">?</span><span class="winbtn">?</span><span class="winbtn">?</span>
+</div>
+<div class="tabs">
+  <div class="tab active"><span class="dot"></span>main_dev</div>
+  <div class="tab"><span class="dot"></span>content_stream</div>
+  <div class="tab"><span class="dot"></span>feature_branch</div>
+  <div class="tab-add">?</div>
+  <div class="tab-side"><span class="chip mono">p4 @DCCS-MAIN</span><span class="chip">Auto-align</span><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg></div>
+</div>
+<div class="main">
+  <aside class="filelist">
+    <div class="panelhead"><span class="kicker">CHANGES</span><span class="badge">3</span><span class="spacer"></span><svg class="icon" style="color:var(--faint)" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></div>
+    <div class="actions"><button class="btn primary">Stage All</button><button class="btn">Discard</button><button class="btn ghost" title="P4 Sync">? Sync</button></div>
+    <div class="fgroup"><div class="fgrouphead"><span>Modified</span><span>2</span></div>
+        <div class="frow sel">
+          <span class="fstatus mod">M</span><div class="fmeta"><div class="fpath">Source/P4Git/Modules/SyncManager.cpp</div><div class="fnote">P4 #4821 ? staged</div></div><span class="fdelta pos">+12 ?3</span>
+        </div>
+        <div class="frow">
+          <span class="fstatus mod">M</span><div class="fmeta"><div class="fpath">Config/DefaultEngine.ini</div><div class="fnote">P4 #4818</div></div><span class="fdelta pos">+2 ?0</span>
+        </div></div>
+    <div class="fgroup"><div class="fgrouphead"><span>Added</span><span>1</span></div>
+        <div class="frow">
+          <span class="fstatus add">+</span><div class="fmeta"><div class="fpath">Content/Maps/Lobby_Main.umap</div><div class="fnote">P4 #4821</div></div><span class="fdelta pos">+86 ?0</span>
+        </div></div>
+    <div class="flistfoot">Snapshot available<br><span class="mono">#4821 ? pre-lobby-fix</span></div>
+  </aside>
+  <section class="diff">
+    <div class="diffhead">
+      <div class="difftitle">
+        <svg class="fileicon" viewBox="0 0 24 24"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M13 2v7h7"/></svg>
+        <span class="diffname">Source/P4Git/Modules/SyncManager.cpp</span>
+        <span class="dstat"><span class="add">+12</span><span class="del">?3</span></span>
+        <span style="margin-left:8px" class="btn small primary">Stage</span><span class="btn small">Rollback</span>
+      </div>
+      <div class="evidence">
+        <span class="dot ok"></span><span class="ok">P4 #4821 sync OK</span><span class="dot ok"></span><span class="mono">2/3 staged</span>
+        <span class="spacer"></span><span>last align 2m ago ?</span><span class="link">view node</span>
+      </div>
+    </div>
+    <div class="diffbody"><div class="dline hunk"><span class="ln"></span><span class="dm">@@</span><span class="dt">@@ -34,7 +34,12 @@ void SyncManager::RunP4Sync()</span></div>
+<div class="dline "><span class="ln">35</span><span class="dm"> </span><span class="dt">   // ensure workspace is clean before sync</span></div>
+<div class="dline del"><span class="ln">36</span><span class="dm">del</span><span class="dt">-  const auto oldHead = gitHead();</span></div>
+<div class="dline add"><span class="ln">37</span><span class="dm">add</span><span class="dt">+  const auto oldHead = gitHead();</span></div>
+<div class="dline add"><span class="ln">38</span><span class="dm">add</span><span class="dt">+  if (p4Client.isOffline()) {</span></div>
+<div class="dline add"><span class="ln">39</span><span class="dm">add</span><span class="dt">+    notify(&quot;P4 offline, queued for retry&quot;);</span></div>
+<div class="dline add"><span class="ln">40</span><span class="dm">add</span><span class="dt">+    return false;</span></div>
+<div class="dline add"><span class="ln">41</span><span class="dm">add</span><span class="dt">+  }</span></div>
+<div class="dline "><span class="ln">42</span><span class="dm"> </span><span class="dt">   auto result = p4Sync(changelist);</span></div>
+<div class="dline "><span class="ln">43</span><span class="dm"> </span><span class="dt"></span></div>
+<div class="dline "><span class="ln">44</span><span class="dm"> </span><span class="dt">   if (!result.ok) {</span></div>
+<div class="dline del"><span class="ln">45</span><span class="dm">del</span><span class="dt">-    log.error(&quot;sync failed: &quot; + result.msg);</span></div>
+<div class="dline add"><span class="ln">46</span><span class="dm">add</span><span class="dt">+    log.error(&quot;sync failed: &quot; + result.msg, { retryable: true });</span></div>
+<div class="dline "><span class="ln">47</span><span class="dm"> </span><span class="dt">     return;</span></div>
+<div class="dline "><span class="ln">48</span><span class="dm"> </span><span class="dt">   }</span></div>
+<div class="dline add"><span class="ln">49</span><span class="dm">add</span><span class="dt">+  notify(&quot;P4 sync complete ? #&quot; + changelist);</span></div>
+<div class="dline "><span class="ln">50</span><span class="dm"> </span><span class="dt">   publish(FilesChanged);</span></div></div>
+  </section>
+</div>
+<div class="timeline">
+  <div class="panelhead"><span class="kicker">TIMELINE</span><span class="spacer"></span><span class="chip">Manual only</span><span class="chip">All streams</span></div>
+  <div class="tlbody"><div class="tl-line"></div>
+
+        <div class="tlnode  style="left:110px">
+          <span class="tldot"></span>
+          <div class="tlmeta"><div class="tltitle">P4 #4818</div><div class="tltime">14:12</div></div>
+        </div>
+
+        <div class="tlnode manual style="left:330px">
+          <span class="tldot"></span>
+          <div class="tlmeta"><div class="tltitle">Snapshot ? pre-lobby</div><div class="tltime">14:20</div></div>
+        </div>
+
+        <div class="tlnode  style="left:560px">
+          <span class="tldot"></span>
+          <div class="tlmeta"><div class="tltitle">P4 #4819</div><div class="tltime">14:24</div></div>
+        </div>
+
+        <div class="tlnode  style="left:800px">
+          <span class="tldot"></span>
+          <div class="tlmeta"><div class="tltitle">P4 #4820</div><div class="tltime">14:30</div></div>
+        </div>
+
+        <div class="tlnode manual active style="left:1060px">
+          <span class="tldot"></span>
+          <div class="tlmeta"><div class="tltitle">P4 #4821</div><div class="tltime">14:32</div></div>
+        </div></div>
+</div>
+<div class="log">
+  <div class="panelhead" style="background:var(--chrome)"><span class="kicker">LOG</span><span class="spacer"></span><svg class="icon" style="color:var(--faint)" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg></div>
+  <div class="logbody"><div class="logline"><span class="logts">14:32:07</span><span class="logtag ok">OK</span><span class="logmsg">P4 sync complete ? changelist 4821</span></div>
+<div class="logline"><span class="logts">14:31:58</span><span class="logtag warn">WARN</span><span class="logmsg">Lobby_Main.umap locked by content_stream</span></div>
+<div class="logline"><span class="logts">14:30:12</span><span class="logtag ok">OK</span><span class="logmsg">git HEAD aligned with P4 #4820</span></div>
+<div class="logline"><span class="logts">14:29:55</span><span class="logtag info">INFO</span><span class="logmsg">workspace watch: 2 files changed</span></div></div>
+</div>
+<div class="statusbar">
+  <div class="left"><span>?</span><span class="mono">main_dev</span><span class="mono">D:\work\p4git\workspaces\ProjectX_dev_git</span><span>P4 @DCCS-MAIN</span></div>
+  <div class="right"><span>2 staged</span><span class="ok">? P4 sync OK</span><span>Align: OK</span></div>
+</div>
+</body></html>
