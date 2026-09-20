@@ -38,7 +38,7 @@ export const Timeline: React.FC = () => {
   const viewMode = useAppStore((s) => s.viewMode);
   const exitNodeView = useAppStore((s) => s.exitNodeView);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const [filterManual, setFilterManual] = useState(false);
+  const [filterManual, setFilterManual] = useState(true);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
   const [ctxMenu, setCtxMenu] = useState<{ x: number; y: number; node: SnapshotEntry } | null>(null);
   const [syncTarget, setSyncTarget] = useState<SnapshotEntry | null>(null);

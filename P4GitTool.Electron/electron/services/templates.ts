@@ -1,6 +1,7 @@
 import path from 'path';
 import fs from 'fs';
 import { loadConfig, repoPath } from './config';
+import { isCodexEnabled } from './features';
 import { run } from './runner';
 
 // -------------------------------------------------------
@@ -9,7 +10,7 @@ import { run } from './runner';
 // 支持编辑模板 + 一键同步到各工作区
 // -------------------------------------------------------
 
-export type TemplateKind = 'gitignore' | 'gitattributes' | 'claudemd' | 'mcp';
+export type TemplateKind = 'gitignore' | 'gitattributes' | 'rules' | 'mcp';
 
 // 工具管理区标记：标记区内的内容由模板覆盖，区外用户自定义内容保留
 export const MARK_BEGIN = '# ===== P4Git Tool 管理区开始，同步时会覆盖，请勿在区内手动编辑 =====';
@@ -22,6 +23,8 @@ interface TemplateMeta {
   templateFile: string;
   /** 同步到工作区时的目标文件名（相对仓库根） */
   targetFile: string;
+  /** Codex 侧目标文件（可选，仅在 Codex 开启时同步） */
+  codexTargetFile?: string;
   /** 是否用标记区合并（false = 整体覆盖） */
   useMarker: boolean;
   /** 是否被 Git 追踪（true = 仓库文件，同步后需提交到 dev+mirror/p4） */
@@ -32,8 +35,9 @@ export const TEMPLATE_METAS: TemplateMeta[] = [
   // .gitignore/.gitattributes 是被追踪的仓库文件，整体覆盖 + 同步后提交双分支
   { kind: 'gitignore', templateFile: 'gitignore.tmpl', targetFile: '.gitignore', useMarker: false, tracked: true },
   { kind: 'gitattributes', templateFile: 'gitattributes.tmpl', targetFile: '.gitattributes', useMarker: false, tracked: true },
-  // CLAUDE.md/.mcp.json 被 .gitignore 忽略，不追踪，写盘即可
-  { kind: 'claudemd', templateFile: 'CLAUDE.md.tmpl', targetFile: 'CLAUDE.md', useMarker: true, tracked: false },
+  // 统一 Agent 规则：一份模板生成 CLAUDE.md，测试版开启 Codex 时同时生成 AGENTS.md
+  { kind: 'rules', templateFile: 'RULES.md.tmpl', targetFile: 'CLAUDE.md', codexTargetFile: 'AGENTS.md', useMarker: true, tracked: false },
+  // MCP 统一由 mcp.json 模板管理；Codex 侧同步时自动转成 .codex/config.toml
   { kind: 'mcp', templateFile: 'mcp.json.tmpl', targetFile: '.mcp.json', useMarker: false, tracked: false },
 ];
 
@@ -41,6 +45,34 @@ export const TEMPLATE_METAS: TemplateMeta[] = [
 // 默认模板内容（首次运行时生成；从原 writeGitIgnore 等迁移而来）
 // -------------------------------------------------------
 
+// 旧版曾有独立的 CLAUDE.md.tmpl / AGENTS.md.tmpl，迁移成统一 RULES.md.tmpl（只读不删旧文件）
+function migrateLegacyRuleTemplate(dir: string): void {
+  const target = path.join(dir, 'RULES.md.tmpl');
+  if (fs.existsSync(target)) return;
+  for (const legacy of ['CLAUDE.md.tmpl', 'AGENTS.md.tmpl']) {
+    const legacyPath = path.join(dir, legacy);
+    if (fs.existsSync(legacyPath)) {
+      fs.copyFileSync(legacyPath, target);
+      return;
+    }
+  }
+}
+
+/** Test builds self-heal the existing runtime gitignore template so generated .agents/skills stay untracked. */
+function ensureCodexGitignore(dir: string): void {
+  if (!isCodexEnabled()) return;
+  const file = path.join(dir, 'gitignore.tmpl');
+  if (!fs.existsSync(file)) return;
+  const text = fs.readFileSync(file, 'utf-8');
+  if (text.includes('.agents/')) return;
+  const marker = '.codex/\n';
+  const idx = text.indexOf(marker);
+  if (idx !== -1) {
+    fs.writeFileSync(file, text.slice(0, idx + marker.length) + '.agents/\n' + text.slice(idx + marker.length), 'utf-8');
+  } else {
+    fs.writeFileSync(file, text.trimEnd() + '\n\n# Codex\n.codex/\n.agents/\nAGENTS.md\n', 'utf-8');
+  }
+}
 const DEFAULT_GITIGNORE = [
   '# Unreal Engine build artifacts',
   'Binaries/',
@@ -64,6 +96,7 @@ const DEFAULT_GITIGNORE = [
   '',
   '# Codex',
   '.codex/',
+  '.agents/',
   'AGENTS.md',
   '',
   '# Only track Source/ and Content/Script/',
@@ -106,7 +139,7 @@ function defaultContent(kind: TemplateKind): string {
   switch (kind) {
     case 'gitignore': return DEFAULT_GITIGNORE;
     case 'gitattributes': return DEFAULT_GITATTRIBUTES;
-    case 'claudemd': return DEFAULT_CLAUDEMD;
+    case 'rules': return DEFAULT_CLAUDEMD;
     case 'mcp': return DEFAULT_MCP;
   }
 }
@@ -130,6 +163,8 @@ export function ensureTemplates(rootDir: string): void {
   const dir = templatesDir(rootDir);
   fs.mkdirSync(dir, { recursive: true });
   fs.mkdirSync(path.join(dir, 'skills'), { recursive: true });
+  migrateLegacyRuleTemplate(dir);
+  ensureCodexGitignore(dir);
   for (const meta of TEMPLATE_METAS) {
     const f = path.join(dir, meta.templateFile);
     if (!fs.existsSync(f)) {
@@ -251,6 +286,45 @@ export function mergeWithMarker(templateContent: string, existing: string | null
 }
 
 // -------------------------------------------------------
+// Codex 配置生成（MCP 由共享 JSON 转换而来）
+// -------------------------------------------------------
+
+function tomlString(value: string): string {
+  return '"' + value
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\r/g, '\\r')
+    .replace(/\n/g, '\\n')
+    .replace(/\t/g, '\\t') + '"';
+}
+
+function mcpServersToml(jsonText: string): string {
+  let parsed: { mcpServers?: Record<string, any> } = {};
+  try { parsed = JSON.parse(jsonText); } catch { return ''; }
+  const servers = parsed.mcpServers ?? {};
+  const lines: string[] = [];
+  for (const [name, cfg] of Object.entries(servers)) {
+    if (!cfg || typeof cfg !== 'object') continue;
+    lines.push(`[mcp_servers.${name}]`);
+    if (typeof cfg.command === 'string' && cfg.command) lines.push(`command = ${tomlString(cfg.command)}`);
+    if (Array.isArray(cfg.args) && cfg.args.every((a: unknown) => typeof a === 'string')) {
+      lines.push(`args = [${cfg.args.map((a: string) => tomlString(a)).join(', ')}]`);
+    }
+    if (typeof cfg.url === 'string' && cfg.url) lines.push(`url = ${tomlString(cfg.url)}`);
+    if (cfg.env && typeof cfg.env === 'object') {
+      const envEntries = Object.entries(cfg.env as Record<string, unknown>);
+      if (envEntries.length > 0) {
+        lines.push(`[mcp_servers.${name}.env]`);
+        for (const [k, v] of envEntries) lines.push(`${k} = ${tomlString(String(v))}`);
+      }
+    }
+    lines.push('');
+  }
+  return lines.join('\n').trimEnd();
+}
+
+
+// -------------------------------------------------------
 // 同步到工作区
 // -------------------------------------------------------
 
@@ -279,15 +353,34 @@ async function syncStream(rootDir: string, stream: string): Promise<SyncStreamRe
 
     for (const meta of TEMPLATE_METAS) {
       const tmpl = readTemplate(rootDir, meta.kind);
-      const targetPath = path.join(repo, meta.targetFile);
-      const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf-8') : null;
-      const next = meta.useMarker ? mergeWithMarker(tmpl, existing) : tmpl.trimEnd() + '\n';
-      if (existing === next) {
-        files.push({ target: meta.targetFile, action: 'unchanged' });
-      } else {
-        fs.writeFileSync(targetPath, next, 'utf-8');
-        files.push({ target: meta.targetFile, action: 'written' });
-        if (meta.tracked) trackedChanged.push(meta.targetFile);
+      const targets = [meta.targetFile];
+      if (meta.codexTargetFile && isCodexEnabled()) targets.push(meta.codexTargetFile);
+
+      for (const targetFile of targets) {
+        const targetPath = path.join(repo, targetFile);
+        const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf-8') : null;
+        const next = meta.useMarker ? mergeWithMarker(tmpl, existing) : tmpl.trimEnd() + '\n';
+        if (existing === next) {
+          files.push({ target: targetFile, action: 'unchanged' });
+        } else {
+          fs.writeFileSync(targetPath, next, 'utf-8');
+          files.push({ target: targetFile, action: 'written' });
+          if (meta.tracked) trackedChanged.push(targetFile);
+        }
+      }
+
+      // Codex 侧 MCP：由共享 mcp.json 自动生成 .codex/config.toml 的 [mcp_servers] 管理区
+      if (meta.kind === 'mcp' && isCodexEnabled()) {
+        const codexPath = path.join(repo, '.codex', 'config.toml');
+        const existing = fs.existsSync(codexPath) ? fs.readFileSync(codexPath, 'utf-8') : null;
+        const next = mergeWithMarker(mcpServersToml(tmpl), existing);
+        if (existing === next) {
+          files.push({ target: '.codex/config.toml', action: 'unchanged' });
+        } else {
+          fs.mkdirSync(path.dirname(codexPath), { recursive: true });
+          fs.writeFileSync(codexPath, next, 'utf-8');
+          files.push({ target: '.codex/config.toml', action: 'written' });
+        }
       }
     }
 
@@ -304,6 +397,23 @@ async function syncStream(rootDir: string, stream: string): Promise<SyncStreamRe
         } else {
           fs.writeFileSync(targetPath, s.content, 'utf-8');
           files.push({ target: `.claude/skills/${s.name}.md`, action: 'written' });
+        }
+      }
+    }
+
+    // Codex 技能：同一份技能生成到项目级 .agents/skills/<name>/SKILL.md（测试版开启时）
+    if (isCodexEnabled() && skills.length > 0) {
+      const codexSkillsDir = path.join(repo, '.agents', 'skills');
+      for (const s of skills) {
+        const skillDir = path.join(codexSkillsDir, s.name);
+        const targetPath = path.join(skillDir, 'SKILL.md');
+        const existing = fs.existsSync(targetPath) ? fs.readFileSync(targetPath, 'utf-8') : null;
+        if (existing === s.content) {
+          files.push({ target: `.agents/skills/${s.name}/SKILL.md`, action: 'unchanged' });
+        } else {
+          fs.mkdirSync(skillDir, { recursive: true });
+          fs.writeFileSync(targetPath, s.content, 'utf-8');
+          files.push({ target: `.agents/skills/${s.name}/SKILL.md`, action: 'written' });
         }
       }
     }
@@ -430,18 +540,22 @@ export function syncStatus(rootDir: string): StreamSyncStatus[] {
     let modified = false;
     for (const meta of TEMPLATE_METAS) {
       const tmpl = readTemplate(rootDir, meta.kind);
-      const targetPath = path.join(repo, meta.targetFile);
-      if (!fs.existsSync(targetPath)) { behind = true; continue; }
-      const existing = fs.readFileSync(targetPath, 'utf-8');
+      const targets = [meta.targetFile];
+      if (meta.codexTargetFile && isCodexEnabled()) targets.push(meta.codexTargetFile);
+      for (const targetFile of targets) {
+        const targetPath = path.join(repo, targetFile);
+        if (!fs.existsSync(targetPath)) { behind = true; continue; }
+        const existing = fs.readFileSync(targetPath, 'utf-8');
 
-      if (meta.useMarker) {
-        const beginIdx = existing.indexOf(MARK_BEGIN);
-        const endIdx = existing.indexOf(MARK_END);
-        if (beginIdx === -1 || endIdx === -1) { modified = true; continue; }
-        const managed = existing.slice(beginIdx + MARK_BEGIN.length, endIdx).trim();
-        if (managed !== tmpl.trim()) behind = true;
-      } else {
-        if (existing.trimEnd() !== tmpl.trimEnd()) behind = true;
+        if (meta.useMarker) {
+          const beginIdx = existing.indexOf(MARK_BEGIN);
+          const endIdx = existing.indexOf(MARK_END);
+          if (beginIdx === -1 || endIdx === -1) { modified = true; continue; }
+          const managed = existing.slice(beginIdx + MARK_BEGIN.length, endIdx).trim();
+          if (managed !== tmpl.trim()) behind = true;
+        } else {
+          if (existing.trimEnd() !== tmpl.trimEnd()) behind = true;
+        }
       }
     }
 

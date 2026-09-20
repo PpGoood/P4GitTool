@@ -103,7 +103,7 @@ export interface P4GitConfig {
   streams: { name: string; client: string; root: string }[];
 }
 
-export type TemplateKind = 'gitignore' | 'gitattributes' | 'claudemd' | 'mcp';
+export type TemplateKind = 'gitignore' | 'gitattributes' | 'rules' | 'mcp';
 export type SyncState = 'ok' | 'behind' | 'modified' | 'missing';
 
 export interface SkillEntry {
@@ -117,10 +117,14 @@ export interface StreamSyncStatus {
 }
 
 export interface TemplatesData {
-  templates: Record<TemplateKind, string>;
+  templates: Partial<Record<TemplateKind, string>>;
   skills: SkillEntry[];
   status: StreamSyncStatus[];
   templatesDir: string;
+}
+
+export interface Features {
+  codex: boolean;
 }
 
 export interface SyncFileResult {
@@ -162,6 +166,7 @@ export type AppEvent =
 // -------------------------------------------------------
 
 export const api = {
+  getFeatures: () => get<Features>('/features'),
   getConfig: () => get<P4GitConfig>('/config'),
   saveConfig: (cfg: P4GitConfig) => post<{ ok: boolean }>('/config', cfg),
 
@@ -200,6 +205,8 @@ export const api = {
     post<{ ok: boolean }>('/open-project-in-vscode', { stream }),
   openClaude: (stream: string) =>
     post<{ ok: boolean }>('/open-claude', { stream }),
+  openCodex: (stream: string) =>
+    post<{ ok: boolean }>('/open-codex', { stream }),
 
   discardFile: (stream: string, path: string) =>
     post<{ ok: boolean }>('/discard-file', { stream, path }),

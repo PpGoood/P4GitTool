@@ -96,7 +96,7 @@ const SyncFooter: React.FC<{
   </div>
 );
 
-// 文本模板编辑器（gitignore / claudemd / mcp / gitattributes）
+// 文本模板编辑器（gitignore / rules / mcp / gitattributes）
 export const TemplateEditor: React.FC<{
   data: TemplatesData;
   kind: TemplateKind;
@@ -182,7 +182,7 @@ export const SkillsEditor: React.FC<{ data: TemplatesData; reload: () => void }>
     <div className="flex flex-col h-full">
       <div className="px-5 pt-4 pb-3 border-b border-[#2d2d2d] shrink-0">
         <h2 className="text-[14px] font-semibold text-[#eee]">技能 Skills</h2>
-        <p className="text-[11px] text-[#777] mt-1 leading-relaxed">封装好的 agent 操作流程，同步后写入每个工作区的 .claude/skills/ 目录。</p>
+        <p className="text-[11px] text-[#777] mt-1 leading-relaxed">封装好的 agent 操作流程，同步后写入每个工作区的 .claude/skills/；测试版开启 Codex 时同时写入项目级 .agents/skills/&lt;技能名&gt;/SKILL.md。</p>
       </div>
       <PathBar dir={data.templatesDir} />
       <div className="flex-1 p-5 overflow-y-auto">

@@ -9,12 +9,12 @@ interface Props {
   onClose: () => void;
 }
 
-type Category = 'conn' | 'gitignore' | 'claudemd' | 'skills' | 'mcp';
+type Category = 'conn' | 'gitignore' | 'rules' | 'skills' | 'mcp';
 
 const NAV: { key: Category; label: string; icon: React.ReactNode; group: string }[] = [
   { key: 'conn', label: '连接配置', icon: <Activity size={15} />, group: '连接' },
   { key: 'gitignore', label: 'Git 忽略规则', icon: <Ban size={15} />, group: 'Agent 配置' },
-  { key: 'claudemd', label: 'Agent 规则', icon: <ClipboardList size={15} />, group: '' },
+  { key: 'rules', label: 'Agent 规则', icon: <ClipboardList size={15} />, group: '' },
   { key: 'skills', label: '技能 Skills', icon: <Zap size={15} />, group: '' },
   { key: 'mcp', label: 'MCP 服务', icon: <Link2 size={15} />, group: '' },
 ];
@@ -22,6 +22,7 @@ const NAV: { key: Category; label: string; icon: React.ReactNode; group: string 
 export const ConfigDialog: React.FC<Props> = ({ open, onClose }) => {
   const [cat, setCat] = useState<Category>('conn');
   const [templates, setTemplates] = useState<TemplatesData | null>(null);
+  const codexEnabled = useAppStore((s) => s.codexEnabled);
 
   const reloadTemplates = useCallback(() => {
     api.getTemplates().then(setTemplates).catch(() => {});
@@ -78,10 +79,12 @@ export const ConfigDialog: React.FC<Props> = ({ open, onClose }) => {
                 title="Git 忽略规则 (.gitignore)"
                 desc="编辑模板后点「同步到所有工作区」分发。标记区由工具管理，工作区里手动加的内容会保留。" />
             )}
-            {cat === 'claudemd' && templates && (
-              <TemplateEditor data={templates} kind="claudemd" reload={reloadTemplates}
-                title="Agent 规则 (CLAUDE.md)"
-                desc="告诉每个工作区的 agent：被本工具管理、不要切/合分支、提交走快照、P4 提交交给 P4V。" />
+            {cat === 'rules' && templates && (
+              <TemplateEditor data={templates} kind="rules" reload={reloadTemplates}
+                title={codexEnabled ? "Agent 规则 (CLAUDE.md + AGENTS.md)" : "Agent 规则 (CLAUDE.md)"}
+                desc={codexEnabled
+                  ? "一份规则同步生成 CLAUDE.md 和 AGENTS.md：不要切/合分支、提交走快照、P4 提交交给 P4V。"
+                  : "一份规则同步生成 CLAUDE.md；测试版开启 Codex 后同时生成 AGENTS.md。"} />
             )}
             {cat === 'skills' && templates && (
               <SkillsEditor data={templates} reload={reloadTemplates} />
@@ -89,7 +92,9 @@ export const ConfigDialog: React.FC<Props> = ({ open, onClose }) => {
             {cat === 'mcp' && templates && (
               <TemplateEditor data={templates} kind="mcp" reload={reloadTemplates}
                 title="MCP 服务 (.mcp.json)"
-                desc="项目级 MCP 配置，同步后写入每个工作区。例如配好的 P4 MCP server。" />
+                desc={codexEnabled
+                  ? "统一 MCP 配置：同步生成 .mcp.json（Claude Code）和 .codex/config.toml（Codex）。"
+                  : "项目级 MCP 配置，同步后写入每个工作区。例如配好的 P4 MCP server。"} />
             )}
             {(cat !== 'conn' && !templates) && (
               <div className="flex-1 flex items-center justify-center text-[#666] text-[12px]">加载中...</div>

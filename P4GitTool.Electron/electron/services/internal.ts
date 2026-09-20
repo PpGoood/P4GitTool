@@ -109,6 +109,7 @@ export function writeGitIgnore(repo: string) {
     '',
     '# Codex',
     '.codex/',
+    '.agents/',
     'AGENTS.md',
     '',
     '# Only track Source/ and Content/Script/',

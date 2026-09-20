@@ -3,6 +3,7 @@ import { spawn } from 'child_process';
 import * as ops from '../services/operations';
 import { eventBus, makeLogFn } from '../services/eventBus';
 import { loadConfig, getStream, repoPath } from '../services/config';
+import { isCodexEnabled } from '../services/features';
 
 function emitDone(op: string, stream: string, ok: boolean, detail?: string) {
   eventBus.emit({ type: 'op-done', op, stream, ok, detail });
@@ -112,6 +113,21 @@ export function createOperationsRouter(getRootDir: () => string): Router {
       'cmd',
       ['/c', 'start', `P4Git Claude - ${stream}`, 'cmd', '/k', 'claude', '-r'],
       { cwd: repo, detached: true, stdio: 'ignore', windowsHide: false }
+    );
+    proc.unref();
+    res.json({ ok: true });
+  });
+
+  // Test build feature: open the Codex desktop app with this git workspace.
+  router.post('/open-codex', async (req, res) => {
+    if (!isCodexEnabled()) { res.status(403).json({ error: 'Codex support disabled' }); return; }
+    const { stream } = req.body ?? {};
+    if (!stream) { res.status(400).json({ error: 'stream required' }); return; }
+    const repo = repoPath(getRootDir(), stream);
+    const proc = spawn(
+      'cmd',
+      ['/c', 'codex', 'app', repo],
+      { cwd: repo, detached: true, stdio: 'ignore', windowsHide: true }
     );
     proc.unref();
     res.json({ ok: true });

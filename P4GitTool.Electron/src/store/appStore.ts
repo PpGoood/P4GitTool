@@ -36,6 +36,7 @@ const EMPTY_WS: WorkspaceState = {
 interface AppState {
   // 全局
   config: P4GitConfig | null;
+  codexEnabled: boolean;
   currentStream: string;
   workspaces: Record<string, WorkspaceState>;
 
@@ -109,6 +110,7 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   config: null,
+  codexEnabled: false,
   currentStream: '',
   workspaces: {},
   excludedByStream: {},
@@ -179,7 +181,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     for (let i = 0; i < 5; i++) {
       try {
         const config = await api.getConfig();
-        set({ config });
+        const features = await api.getFeatures().catch(() => ({ codex: false }));
+        set({ config, codexEnabled: features.codex === true });
         if (!get().currentStream && config.streams.length > 0) {
           get().setCurrentStream(config.streams[0].name);
         }
