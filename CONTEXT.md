@@ -189,3 +189,45 @@ cd P4GitTool.Electron
 & npm.cmd run package:dir
 # 启动 release\win-unpacked\P4Git Tool.exe，看 p4git.log 是否有启动横幅
 ```
+
+## 11. 新电脑上手（照做即可）
+
+**前提**：Windows 10/11 x64；Node **20+**（已在 `package.json` 的 `engines` 声明，实测 v24.13.1 / npm 11.8）；Git。
+用旧版 P4 流程时另需 `p4` CLI 和 P4V；改成纯 git 版后不需要 P4。
+
+```powershell
+# 1. 取代码（两种方式二选一）
+git clone git@github.com:PpGoood/P4GitTool.git
+#   或直接拷 C:\private\p4git-tool
+
+# 2. 装依赖：必须用 ci，按 package-lock.json 精确还原
+cd P4GitTool.Electron
+& npm.cmd ci
+
+# 3. 验证（应全绿）
+& npm.cmd run lint
+& npm.cmd test
+
+# 4. 跑起来
+& npm.cmd run dev            # 开发模式
+& npm.cmd run package:dir    # 产出 release\win-unpacked
+```
+
+**5. 配置（只有继续用 P4 流程才需要）**
+把 `p4git.yaml` 放到 `workspaces_dir`，填 `p4_port` / `p4_user` / `streams`；
+exe 同级的 `workspaces\p4git.yaml` 只保留 `workspaces_dir`（引导指针，详见 §6）。
+
+### 仓库里**没有**的东西（别去找）
+
+| 缺席 | 怎么来 |
+| --- | --- |
+| `node_modules/` | `npm ci` 生成 |
+| `dist/` `dist-electron/` `release/` | `npm run build` / `package:dir` 生成 |
+| 工作区 `ProjectX_*_git`、`p4git.yaml` | 本机初始化产物，不在仓库 |
+| 个人配置 `.claude/` | 忽略，个人级配置走 `~/.claude` |
+
+### 已知情况
+
+- `npm ci` 会报 46 个 audit 漏洞，全在开发依赖链（electron-builder 等），不影响本地构建与运行。
+- 仓库根 `.gitattributes` 已固定换行：源码 LF、`*.bat` CRLF。**不要把 bat 改成 LF**，否则 cmd 解析错乱（见 §8.1）。
+- PowerShell 下 `npm` 可能被执行策略拦（`npm.ps1` 禁止运行），统一用 `npm.cmd`。

@@ -4,6 +4,9 @@
   "description": "P4Git Tool - Perforce + Git workflow tool",
   "main": "dist-electron/main.js",
   "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "dev": "concurrently \"vite\" \"electron-wait-and-start\"",
     "dev:vite": "vite",
