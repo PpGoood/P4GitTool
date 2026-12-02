@@ -116,6 +116,9 @@ P4GitTool/
 
 ## 文档
 
+- [START_HERE.md](./START_HERE.md)：新机器 / 新会话的开工开场白（全选复制即用）。
+- [CONTEXT.md](./CONTEXT.md)：项目上下文——架构、核心机制、踩过的坑。
+- [TASKS.md](./TASKS.md)：纯 git 快照版的分阶段施工清单。
 - [P4GitTool使用文档.md](./P4GitTool使用文档.md)：安装初始化、日常工作流和常见问题。
 - [docs/superpowers/specs/2026-05-06-p4git-tool-redesign.md](./docs/superpowers/specs/2026-05-06-p4git-tool-redesign.md)：界面、状态和数据流设计。
 - [ELECTRON_MIGRATION.md](./ELECTRON_MIGRATION.md)：Electron 迁移记录。

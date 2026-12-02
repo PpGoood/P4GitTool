@@ -1,6 +1,7 @@
 # CONTEXT —— P4GitTool 项目上下文
 
 > 给接手这个项目的 agent 看：它是什么、代码在哪、怎么跑、哪些坑不能踩、接下来要往哪走。
+> 开工先看 [START_HERE.md](./START_HERE.md)，施工清单见 [TASKS.md](./TASKS.md)。
 > 人类使用说明见 [README.md](./README.md) 和 [P4GitTool使用文档.md](./P4GitTool使用文档.md)。
 
 ## 1. 一句话定位
